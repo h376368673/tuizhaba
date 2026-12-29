@@ -1030,6 +1030,10 @@ body.canvas-paper #logbox .logline.info{color:#4d6076}
 /* ── v5 补充细节 ── */
 .mb-row .mi svg{width:13px;height:13px;fill:currentColor;display:block;margin:0 auto}
 #logbox{left:58px;bottom:12px;width:310px;max-height:176px;z-index:24;font-size:10.8px;line-height:1.55;background:rgba(9,13,18,.95)}
+/* 操作日志折叠按钮：固定在日志框左上角（sticky 跟随滚动；放左边避免被右侧检查器面板盖住） */
+#logToggle{position:sticky;top:0;float:left;direction:ltr;z-index:2;margin:0 6px 2px 0;padding:1px 6px 2px;font-family:inherit;font-size:10px;line-height:1.4;color:#8fa3ba;background:#131d29;border:1px solid #2a3a4e;border-radius:5px;cursor:pointer}
+#logToggle:hover{color:#dce7f3;border-color:#3c5170}
+#logbox.collapsed{max-height:22px;overflow:hidden}
 .library.open ~ #logbox{left:296px}
 #stage.ins-open #statBox{right:272px}
 #stage.theme-carbon{background:radial-gradient(ellipse at 50% 38%,#272420 0%,#171513 72%,#0d0c0b 100%)}
@@ -2067,7 +2071,7 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
     </div>
 
     <div id="hint">先接线 &nbsp;→&nbsp; 再推闸</div>
-    <div id="logbox"></div>
+    <div id="logbox"><button id="logToggle" type="button" title="折叠 / 展开操作日志">▾ 日志</button></div>
     <div id="statBox"></div>
   </div>
 
@@ -6334,7 +6338,7 @@ function switchScene(id) {
 
   if (typeof syncSceneUI === 'function') syncSceneUI();
   const box = document.getElementById('logbox');
-  if (box) box.innerHTML = '';
+  if (box) clearLogBox();
   hint('场景：' + sc.name);
   if (typeof syncButtons === 'function') syncButtons();
   if (typeof fit === 'function') fit();          // 按新场景内容重新适配视图
@@ -8044,7 +8048,7 @@ $('#btnClear').addEventListener('click', () => {
   if (typeof closeDeviceDialog === 'function') closeDeviceDialog(true);
   if (typeof dmmResetProbes === 'function') dmmResetProbes();
   if (typeof closeCtxMenu === 'function') closeCtxMenu();
-  $('#logbox').innerHTML = '';
+  clearLogBox();
   hint('先接线 → 再推闸');
   log('桌面已清空', 'info');
   syncButtons();
@@ -8092,7 +8096,22 @@ function log(txt, cls) {
     String(ts.getSeconds()).padStart(2,'0') + '</span>' + escapeHtml(txt);
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
-  while (box.children.length > 300) box.removeChild(box.firstChild);
+  while (box.querySelectorAll('.logline').length > 300) { const f = box.querySelector('.logline'); if (!f) break; f.remove(); }
+}
+/* 操作日志：折叠按钮 + 清空时保留按钮 */
+const logBoxEl = document.getElementById('logbox');
+const logToggleEl = document.getElementById('logToggle');
+if (logBoxEl && logToggleEl) {
+  logToggleEl.addEventListener('click', e => {
+    e.stopPropagation();
+    const c = logBoxEl.classList.toggle('collapsed');
+    logToggleEl.textContent = c ? '▸ 日志' : '▾ 日志';
+  });
+}
+function clearLogBox() {
+  const box = document.getElementById('logbox');
+  if (!box) return;
+  box.querySelectorAll('.logline').forEach(n => n.remove());
 }
 function escapeHtml(s) {
   return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
