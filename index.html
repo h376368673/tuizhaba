@@ -1809,6 +1809,156 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
 #rotateHint .rh-text span{font-size:11px;color:#63748a}
 @keyframes rotPulse{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
 #rotateHint button{appearance:none;border:1px solid #2a3a4e;background:#141d28;color:#a9bbcd;font-family:inherit;font-size:12px;padding:6px 10px;border-radius:7px;flex-shrink:0;cursor:pointer}
+
+/* ══════════════════════════════════════════════════════════════
+   手机端优化 v6.2-mobile（拆线模式 / 触控热区 / 小屏压缩 / 防误触）
+   ══════════════════════════════════════════════════════════════ */
+.mbar{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:46;display:none;align-items:center;gap:8px;max-width:92%;padding:5px 6px 5px 12px;border-radius:22px;background:rgba(13,19,26,.94);border:1px solid #3a4d63;color:#cfe0f2;font-size:11.5px;box-shadow:0 10px 26px -10px rgba(0,0,0,.85);backdrop-filter:blur(8px);white-space:nowrap}
+.mbar:not(.hidden){display:inline-flex}
+.mbar em{font-style:normal;color:#8fa3ba;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.mbar .mbar-t{font-weight:800;color:#ffb454}
+.mbar button{appearance:none;border:1px solid #3a4d63;background:#16222f;color:#cfe0f2;font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:16px;min-height:34px;flex-shrink:0;cursor:pointer}
+#cutBar{border-color:#8a5a22;background:rgba(34,24,10,.95)}
+#cutBar .mbar-t{color:#ffc46b}
+#wireBar{border-color:#2f7a5e;background:rgba(8,24,20,.95)}
+#wireBar .mbar-t{color:#5fe3a1;overflow:hidden;text-overflow:ellipsis;max-width:44vw;display:inline-block;vertical-align:middle}
+body.cut-mode #cv{cursor:crosshair!important}
+#btnCut.on{background:linear-gradient(180deg,#3a2c16,#2a2012);border-color:#8a5a22;color:#ffc46b;box-shadow:0 0 14px -4px rgba(255,160,44,.55)}
+.m-confirm{width:min(320px,86vw);background:linear-gradient(180deg,#151f2a,#0e151e);border:1px solid #33485f;border-radius:12px;padding:14px 14px 12px;box-shadow:0 30px 80px -18px rgba(0,0,0,.95);color:#c9d6e4}
+.mc-title{font-size:14px;font-weight:800;color:#e4edf6;margin-bottom:6px}
+.mc-text{font-size:12px;line-height:1.6;color:#8fa3ba;margin-bottom:12px}
+.mc-btns{display:flex;gap:8px;justify-content:flex-end}
+.mbtn{appearance:none;min-height:40px;min-width:84px;border-radius:8px;border:1px solid #2a3a4e;background:linear-gradient(180deg,#1b2634,#141d28);color:#a9bbcd;font-family:inherit;font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer}
+.mbtn.danger{background:linear-gradient(180deg,#a2352f,#7c221e);border-color:#c14a4a;color:#ffe9e9}
+@media (pointer:fine){.mbar{display:none!important}}
+
+@media (pointer:coarse),(max-width:820px){
+  button,.btn,.rail-btn,.qb-btn,.ins-btn,.dbtn,.mb-ico,.scene-trigger,.lib-toggle,.dd-close,.v6-x,.gw-close,#dmmClose,#logToggle,.v6-btn,.ctx-item,.mb-row,.scene-item,.lib-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .lib-item{min-height:42px}
+  .lib-search input{font-size:16px!important;min-height:34px}
+  .lib-cat{min-height:34px;display:inline-flex;align-items:center;padding:0 9px}
+  .lib-group-title{font-size:11px;margin-bottom:4px}
+  .ctx-menu{min-width:220px;max-width:86vw;max-height:72vh;overflow-y:auto}
+  .ctx-item{padding:11px 12px;font-size:13.5px;min-height:42px}
+  .ctx-title{padding:6px 10px 7px;font-size:11.5px}
+  .quickbar{padding:4px;gap:3px}
+  .qb-btn{padding:7px 11px;font-size:12.5px;min-height:36px}
+  /* 顶栏：更紧凑 */
+  header{padding:3px 7px;gap:4px 7px}
+  .brand .tag span{letter-spacing:1px}
+  .brand .tag small{display:none}
+  .brand .ver{display:none}
+  .meters{gap:3px;flex-wrap:nowrap}
+  .meter{padding:2px 6px;min-width:0;border-radius:6px}
+  .meter.mini{padding:2px 6px}
+  .meter label{font-size:8px;letter-spacing:.3px}
+  .meter b{font-size:12.5px}
+  .meter i{font-size:8.5px}
+  .scene-trigger{padding:5px 7px;font-size:11.5px;min-height:34px;max-width:42vw}
+  #sceneLabel{overflow:hidden;text-overflow:ellipsis}
+  .scene-item{padding:11px 12px;min-height:42px;font-size:13px}
+  .scene-menu{max-height:72vh}
+  /* 菜单栏 */
+  #menubar{height:38px;padding:0 5px;font-size:12px;gap:1px}
+  .mb-item{padding:0 8px;margin:2px 0}
+  .mb-item .mb-caret{display:none}
+  .mb-menu{min-width:214px;max-height:74vh;overflow-y:auto;top:100%}
+  .mb-row{padding:11px 12px;min-height:42px;font-size:13px}
+  .mb-label{padding:7px 10px 4px;font-size:10px}
+  .mb-right{gap:1px}
+  .mb-ico{width:36px;height:34px;margin:2px 0}
+  .mb-ico svg{width:18px;height:18px}
+  .mb-ver{display:none}
+  /* 工具轨 & 元件库 */
+  #toolRail{width:44px;gap:4px;padding:5px 0}
+  .rail-btn{width:42px;height:42px;border-radius:8px}
+  .rail-btn svg{width:19px;height:19px}
+  .library{left:44px;width:min(260px,70vw);padding:8px 7px 16px}
+  .lib-toggle{left:44px;width:26px;height:76px;font-size:12px;border-radius:0 8px 8px 0}
+  .lib-toggle.shifted{left:calc(44px + min(260px,70vw))}
+  .library.open ~ #logbox{left:calc(44px + min(260px,70vw) + 8px)}
+  /* 右侧检查器 */
+  #inspector{width:min(258px,48vw)}
+  #stage.ins-open #statBox{right:min(258px,48vw)}
+  .ins-close{width:34px;height:34px;font-size:19px}
+  .ins-btn{padding:8px 10px;min-height:38px;font-size:12px}
+  .ins-actions .ins-btn{min-height:38px}
+  /* 对话框 */
+  .dev-dialog{width:97%;max-height:96%}
+  .dd-close{width:38px;height:38px;font-size:22px}
+  .dd-tab{padding:10px 12px 9px;min-height:40px;font-size:12.5px}
+  .dd-foot{padding:9px 10px;gap:6px}
+  .dd-foot .dbtn{padding:9px 14px;min-height:40px;font-size:13px}
+  .dd-body{max-height:calc(96vh - 148px)}
+  .fld input[type=text],.fld input[type=number],.fld select,.dd-body input,.dd-body select,.dd-body textarea,.v6-input,.v6-select{font-size:16px!important;min-height:36px}
+  .help-tab{padding:10px 12px 9px;min-height:40px}
+  .help-grid{grid-template-columns:1fr}
+  .help-dialog{width:98%;max-height:96%}
+  /* 底栏：保留并放大关键按钮 */
+  footer{padding:5px 6px;gap:4px;min-height:48px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:center}
+  footer .btn, footer .btn.primary, footer #btnOff{min-height:40px;padding:7px 12px;font-size:13px}
+  footer .btn.primary{padding:7px 16px;font-weight:800}
+  footer #btnCut, footer #btnUndo, footer #btnRedo, footer #btnFit{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:42px;padding:6px 10px;font-size:13px;flex-shrink:0}
+  footer #btnUndo, footer #btnRedo{font-size:17px;padding:4px 12px}
+  footer #btnOn{order:1} footer #btnOff{order:2} footer #btnCut{order:3} footer #btnUndo{order:4} footer #btnRedo{order:5} footer #btnFit{order:6}
+  footer .gauge-pick{order:7;flex-shrink:0}
+  footer #gauge{min-height:38px;font-size:12.5px;padding:4px 6px}
+  footer .zoom-ctl{order:8;flex-shrink:0;padding:3px;min-height:38px}
+  footer .zoom-ctl button{width:32px;height:32px;font-size:16px}
+  footer .zoom-ctl span{min-width:38px;font-size:11px}
+  footer .sep, footer .spacer, footer .tip, footer #btnAuto, footer #btnClear, footer #btnSave, footer #btnLoad, footer #btnExport, footer #btnImport, footer #btnDmm, footer #btnClamp, footer #btnPhase, footer #btnIrt, footer .btn.tool{display:none}
+  /* 日志 / 提示 */
+  #hint{top:6px;font-size:11px;padding:4px 10px;max-width:94vw;white-space:normal;text-align:center}
+  #logbox{width:min(300px,56vw);max-height:30vh;font-size:10.5px;bottom:6px}
+  #logToggle{min-height:24px;padding:2px 6px;font-size:10.5px}
+  /* 万用表与手持仪表：整体等比缩小，避免盖住画布 */
+  #dmm{transform:scale(.86);transform-origin:top left}
+  .gw{transform:scale(.86);transform-origin:top left}
+  #v6ProPanel{transform:scale(.86);transform-origin:top left}
+  /* 其它浮层/弹窗 */
+  .v6-dialog{max-width:97%;max-height:95%}
+  .v6-btn{min-height:38px;padding:8px 12px;font-size:12.5px}
+  .v6-btn.sm{min-height:34px;padding:6px 10px}
+  .v6-foot{flex-wrap:wrap}
+  .v6-dialog .v6-x, .v6-dialog .dd-close{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center}
+  #v7Scope{max-width:96vw}
+  #v7ScopeCv{width:100%;height:auto}
+  #v6LessonHud{width:min(360px,92vw);max-width:92vw;left:8px;top:8px;max-height:calc(100% - 16px);overflow-y:auto}
+  #v6Minimap{width:120px;height:78px}
+  #v6Recover{top:40px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:480px){
+  header{flex-wrap:nowrap;overflow:hidden}
+  .scene-pick{margin-left:4px}
+  .scene-trigger{max-width:120px}
+  .meters{flex-wrap:nowrap}
+}
+@media (pointer:coarse) and (max-height:480px){
+  header{padding:2px 6px;gap:3px 6px}
+  .brand .logo{width:24px;height:24px;border-radius:7px}
+  .brand .logo svg{width:18px;height:18px}
+  .brand b{font-size:14px}
+  .brand .tag{display:none}
+  .meters{gap:2px}
+  .meter{padding:1px 5px}
+  .meter b{font-size:11.5px}
+  #mS{font-size:11.5px!important}
+  #menubar{height:36px}
+  .mb-ico{height:32px;width:34px}
+  footer{min-height:44px;padding:4px 6px}
+  footer .btn, footer .btn.primary, footer #btnOff, footer #btnCut, footer #btnUndo, footer #btnRedo, footer #btnFit{min-height:36px;padding:5px 10px;font-size:12px}
+  #dmm{transform:scale(.72)}
+  .gw{transform:scale(.74)}
+  #v6ProPanel{transform:scale(.76)}
+  #cutBar,#wireBar{top:36px;padding:3px 5px 3px 10px;font-size:11px}
+  .mbar button{min-height:32px;padding:4px 10px;font-size:11.5px}
+  #logbox{max-height:26vh}
+}
+@media (orientation:portrait) and (pointer:coarse){
+  header{flex-wrap:wrap}
+  .meters{flex-wrap:wrap;margin-left:0}
+  .brand .tag{display:none}
+}
 </style>
 </head>
 <body>
@@ -2073,6 +2223,19 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
     <div id="hint">先接线 &nbsp;→&nbsp; 再推闸</div>
     <div id="logbox"><button id="logToggle" type="button" title="折叠 / 展开操作日志">▾ 日志</button></div>
     <div id="statBox"></div>
+
+    <!-- 手机端触控辅助条（桌面端隐藏） -->
+    <div id="cutBar" class="mbar hidden"><span class="mbar-t">✂ 拆线模式</span><em>点导线或接线柱即可拆线，可连续拆</em><button id="cutExit" type="button">完成</button></div>
+    <div id="wireBar" class="mbar hidden"><span class="mbar-t" id="wireBarTxt">接线起点</span><button id="wireBarCancel" type="button">取消接线</button></div>
+
+    <!-- 手机端二次确认（防误触清空 / 覆盖接线） -->
+    <div id="mConfirm" class="modal-mask hidden" role="alertdialog" aria-modal="true">
+      <div class="m-confirm">
+        <div class="mc-title" id="mcTitle">确认操作</div>
+        <div class="mc-text" id="mcText"></div>
+        <div class="mc-btns"><button class="mbtn" id="mcCancel" type="button">取消</button><button class="mbtn danger" id="mcOk" type="button">确定</button></div>
+      </div>
+    </div>
   </div>
 
   <div id="ctxMenu" class="ctx-menu"></div>
@@ -2081,6 +2244,7 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
   <footer>
     <button class="btn primary" id="btnOn">推 闸</button>
     <button class="btn" id="btnOff">拉 闸</button>
+    <button class="btn cut" id="btnCut" title="拆线模式：点导线或接线柱上的导线直接拆除，可连续拆">✂ 拆线</button>
     <div class="sep"></div>
     <div class="gauge-pick">
       <select id="gauge" title="新接导线的截面积（括号内为穿管载流量）">
@@ -6201,6 +6365,8 @@ cv.addEventListener('click', e => {
   if (DD.open) return;
   closeCtxMenu();
   const p = toWorld(e);
+  // 拆线模式（手机端工具栏/底栏「拆线」按钮开启）：点导线或接线柱直接拆线
+  if (typeof handleCutClick === 'function' && handleCutClick(e, p)) return;
 
   // 漏电保护器面板上的 T 试验按钮 / R 复位按钮 可直接点
   if (RCD.show) {
@@ -12189,7 +12355,9 @@ function setDmmMode(mode) {
 }
 function applyDmmPos() {
   const stEl = document.getElementById('stage');
-  const w = 252, h = dmmEl.offsetHeight || 392;
+  // 用实际渲染尺寸（考虑手机端等比缩放），防止万用表被拖出屏幕或超出可视区
+  const rc = dmmEl.getBoundingClientRect();
+  const w = rc.width || 252, h = rc.height || dmmEl.offsetHeight || 392;
   const maxX = Math.max(4, stEl.clientWidth - w - 4), maxY = Math.max(4, stEl.clientHeight - h - 4);
   DMM.x = Math.max(4, Math.min(DMM.x == null ? maxX : DMM.x, maxX));
   DMM.y = Math.max(4, Math.min(DMM.y == null ? 30 : DMM.y, maxY));
@@ -12204,8 +12372,10 @@ function toggleDmm(force) {
   if (want) {
     if (DMM.x == null) {
       const stEl = document.getElementById('stage');
-      DMM.x = stEl.clientWidth - 252 - 18;
-      DMM.y = Math.max(4, stEl.clientHeight - 452);
+      const rc = dmmEl.getBoundingClientRect();
+      const dw = rc.width || dmmEl.offsetWidth || 252, dh = rc.height || dmmEl.offsetHeight || 392;
+      DMM.x = stEl.clientWidth - dw - 8;
+      DMM.y = Math.max(4, stEl.clientHeight - dh - 8);
     }
     applyDmmPos();
     updateDmmNow();
@@ -14198,11 +14368,13 @@ function fit() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = cv.clientWidth, h = cv.clientHeight;
   cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const railEl = document.getElementById('toolRail');
+  const railW = (railEl && railEl.offsetWidth) || 46;
   const lib = document.getElementById('library');
-  const libW = (lib && lib.classList.contains('open')) ? 286 : 46;
+  const libW = railW + ((lib && lib.classList.contains('open')) ? (lib.offsetWidth || 240) : 0);
   const insp = document.getElementById('inspector');
-  const inspW = (insp && !insp.classList.contains('hidden')) ? 258 : 0;
-  const availW = Math.max(200, w - libW - inspW);
+  const inspW = (insp && !insp.classList.contains('hidden')) ? (insp.offsetWidth || 258) : 0;
+  const availW = Math.max(160, w - libW - inspW);
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const tid in T) {
@@ -17750,6 +17922,7 @@ function v5MenuIcon(kind) {
     undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
     redo:'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
     del:'M19 4h-3.5l-1-1h-5l-1 1H5v2h14zM6 7v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7zm4 10H8V9h2zm4 0h-2V9h2z',
+    cut:'M19 3L13 9l2 2l6-6zm0 18l-6-6l2-2l6 6zM9.64 7.64C9.87 7.14 10 6.59 10 6a4 4 0 0 0-8 0a4 4 0 0 0 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14a4 4 0 0 0 0 8a4 4 0 0 0 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h2v-2zM6 4a2 2 0 1 1 0 4a2 2 0 0 1 0-4m0 12a2 2 0 1 1 0 4a2 2 0 0 1 0-4',
     auto:'M7 5h10v2H7zm0 4h10v2H7zm0 4h7v2H7z',
     clear:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
     fit:'M4 8V4h4V2H2v6zm0 8H2v6h6v-2H4zm16 4h-4v2h6v-6h-2zM16 4h4v4h2V2h-6z',
@@ -17795,6 +17968,7 @@ function v5MenuDefs() {
     { id:'edit', label:'编辑', rows:[
       { icon:'undo', label:'撤销', key:'Ctrl+Z', dis:!canUndo(), fn:undoV5 },
       { icon:'redo', label:'重做', key:'Ctrl+Y', dis:!canRedo(), fn:redoV5 },
+      { icon:'cut', label:'拆线模式（点导线 / 接线柱拆线）', key:'X', fn:() => { if (typeof toggleCutMode === 'function') toggleCutMode(); } },
       '-',
       { icon:'auto', label:'套用标准接线', fn:() => document.getElementById('btnAuto').click() },
       { icon:'clear', label:'清空当前场景', fn:() => document.getElementById('btnClear').click() },
@@ -18231,7 +18405,8 @@ function updateQuickbarV5() {
   qb.classList.remove('hidden');
   const qw = qb.offsetWidth || 150, qh = qb.offsetHeight || 28;
   const stage = document.getElementById('stage');
-  const W2 = stage.clientWidth, inspW = document.getElementById('inspector').classList.contains('hidden') ? 0 : 258;
+  const insEl2 = document.getElementById('inspector');
+  const W2 = stage.clientWidth, inspW = (insEl2 && !insEl2.classList.contains('hidden')) ? (insEl2.offsetWidth || 258) : 0;
   let lx = sx + sw / 2 - qw / 2, ly = sy - qh - 10;
   if (ly < 8) ly = sy + sh + 10;
   lx = Math.max(52, Math.min(W2 - inspW - qw - 8, lx));
@@ -18322,6 +18497,7 @@ const V5_HELP = {
     '<h3>🧭 基本流程</h3>' +
     '<div class="help-card"><b>1. 选元件</b> — 左侧工具轨点【元件库】或按 <kbd>L</kbd>，从 111 个元件里搜索 / 分类筛选；点一下即落到画布空位。<br>' +
     '<b>2. 接线</b> — 先点一个接线柱（起点高亮），再点另一个接线柱；同一对端子再点一次 = 删除导线。交叉电压域（220V ↔ 12V ↔ 36V）会被拒绝。<br>' +
+    '<b>2.5 拆线（手机友好）</b> — 点底部 / 工具栏【拆线】进入拆线模式（快捷键 <kbd>X</kbd>）：点导线或接线柱上的导线即可拆除，可连续拆多根，点「完成」退出；拆线可撤销。也可右键导线 →「剪断导线」。<br>' +
     '<b>3. 推闸</b> — 点底部【推 闸】或按 <kbd>空格</kbd>；带电后严禁再接线（会被拦下并报警告）。<br>' +
     '<b>4. 测量</b> — 底部 4 种仪表 + 右侧实时检查器；<b>双击元件</b>打开设备设置（参数 / 接线触点 / 运行状态）。</div>' +
     '<h3>🖱 画布操作</h3>' +
@@ -24049,9 +24225,13 @@ window.__solve = solveCircuit;
 
   function onTouchStart(e) {
     if (e.touches.length >= 2) {
+      if (pinch) { e.preventDefault(); return; }
+      // 只接管画布上的双指手势；在弹窗 / 列表上双指操作交还给系统
+      var cvEl = document.getElementById('cv');
+      if (!st && e.target !== cvEl && !(cvEl && cvEl.contains(e.target))) return;
       if (st) endSingle(true);
       var a = e.touches[0], b = e.touches[1];
-      pinch = { d: dist(a, b) };
+      pinch = { d: dist(a, b), cx: (a.clientX + b.clientX) / 2, cy: (a.clientY + b.clientY) / 2 };
       e.preventDefault();
       return;
     }
@@ -24075,12 +24255,22 @@ window.__solve = solveCircuit;
       if (e.touches.length < 2) return;
       e.preventDefault();
       var a = e.touches[0], b = e.touches[1], d = dist(a, b);
-      if (!pinch.d) { pinch.d = d; return; }
-      var ratio = d / pinch.d;
-      if (ratio > 1.09 || ratio < 0.92) {
-        fireWheel((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2, ratio > 1 ? -1 : 1);
-        pinch.d = d;
+      var cx = (a.clientX + b.clientX) / 2, cy = (a.clientY + b.clientY) / 2;
+      var cvEl = document.getElementById('cv');
+      if (!cvEl || !d) { pinch.d = d; pinch.cx = cx; pinch.cy = cy; return; }
+      var rc = cvEl.getBoundingClientRect();
+      var mx = cx - rc.left, my = cy - rc.top;
+      var ns = VIEW.scale, k = 1;
+      if (pinch.d > 0) {
+        ns = Math.max(VIEW_MIN, Math.min(VIEW_MAX, VIEW.scale * (d / pinch.d)));
+        k = ns / VIEW.scale;
       }
+      // 双指同时平移 + 连续缩放（以两指中心为锚点）
+      var dx = cx - pinch.cx, dy = cy - pinch.cy;
+      VIEW.x = mx - (mx - VIEW.x) * k + dx * k;
+      VIEW.y = my - (my - VIEW.y) * k + dy * k;
+      VIEW.scale = ns;
+      pinch.d = d; pinch.cx = cx; pinch.cy = cy;
       return;
     }
     if (!st) return;
@@ -24088,12 +24278,13 @@ window.__solve = solveCircuit;
     if (!t) return;
     e.preventDefault();
     st.x = t.clientX; st.y = t.clientY;
-    if (!st.moved && Math.hypot(st.x - st.x0, st.y - st.y0) > 6) {
+    // 触屏防误触：手指移动超过 8px 才算拖动，避免点按时的轻微抖动把元件拖偏 / 误平移
+    if (!st.moved && Math.hypot(st.x - st.x0, st.y - st.y0) > 8) {
       st.moved = true;
       if (st.timer) { clearTimeout(st.timer); st.timer = null; }
     }
     if (st.long) return;
-    st.target.dispatchEvent(ev('mousemove', st.x, st.y, { buttons: 1 }));
+    if (st.moved) st.target.dispatchEvent(ev('mousemove', st.x, st.y, { buttons: 1 }));
   }
 
   function onTouchEnd(e) {
@@ -24117,6 +24308,304 @@ window.__solve = solveCircuit;
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.__TAURI__) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
   }
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   手机端优化层 v6.2-mobile
+   · 拆线模式：工具栏 / 底栏「拆线」按钮或编辑菜单开启，点导线或接线柱即拆，可连续拆、可撤销
+   · 放大的触控吸附：接线柱 / 导线按屏幕像素判定（手指更好点中）
+   · 防误触：清空 / 套用标准接线 / 切换场景（已有接线时）弹二次确认
+   · 少用软键盘：数值输入自动 inputmode，聚焦时滚入可视区
+   · 返回键：先关闭浮层 / 退出拆线 / 取消选中，再按一次返回退出
+   ══════════════════════════════════════════════════════════════════════════ */
+var MOB = { cut: false, bypass: false };
+function mobCoarse() {
+  return (window.matchMedia && matchMedia('(pointer:coarse)').matches) ||
+    (navigator.maxTouchPoints && Math.min(screen.width, screen.height) <= 900);
+}
+
+/* ── 屏幕像素级拾取：小屏上手指点得中 ── */
+function pickTerminalMob(p) {
+  var tol = mobCoarse() ? 24 / Math.max(0.12, VIEW.scale) : 12;
+  var best = null, bd = tol;
+  for (var i = 0; i < T_LIST.length; i++) {
+    var t = T_LIST[i], d = Math.hypot(t.x - p.x, t.y - p.y);
+    if (d < bd) { bd = d; best = t.id; }
+  }
+  return best;
+}
+function pickWireMob(p, px) {
+  if (!SIM.wires || !SIM.wires.length) return null;
+  var tol = (px || (mobCoarse() ? 20 : 9)) / Math.max(0.12, VIEW.scale);
+  var best = null, bd = tol;
+  for (var i = 0; i < SIM.wires.length; i++) {
+    var w = SIM.wires[i], a = T[w.a], b = T[w.b];
+    if (!a || !b) continue;
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + Math.min(46, Math.abs(b.x - a.x) * 0.16 + 10);
+    for (var s = 0; s <= 28; s++) {
+      var q = qbez(a, { x: mx, y: my }, b, s / 28);
+      var d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bd) { bd = d; best = w; }
+    }
+  }
+  return best;
+}
+try { window.pickTerminal = pickTerminalMob; window.pickWire = pickWireMob; } catch (e) {}
+
+/* ── 拆线模式 ── */
+function cutWireNow(w) {
+  if (!w) return false;
+  try { if (typeof historyTickV5 === 'function') historyTickV5(); } catch (e) {}   // 先落一份拆线前快照，保证撤销回到拆线前
+  var aName = shortName(w.a), bName = shortName(w.b), wid = w.id;
+  try { removeWire(w); } catch (e) { return false; }
+  SIM.dirty = true;
+  if (SIM.hoverWire === wid) SIM.hoverWire = null;
+  if (SIM.sel === w.a || SIM.sel === w.b) SIM.sel = null;
+  try { invalidateDC(); } catch (e) {}
+  try { playSwitch(); } catch (e) {}
+  try { log('✂ 拆线 #' + wid + '  ' + aName + ' — ' + bName, 'info'); } catch (e) {}
+  hint('已拆线 #' + wid + ' — 可继续点其他导线，或点「完成」退出');
+  try { pushUndoSnap('拆线'); } catch (e) {}
+  try { toast('✂ 已拆导线 #' + wid + '（可撤销）'); } catch (e) {}
+  try { if (typeof refreshDialogAfterAction === 'function') refreshDialogAfterAction(); } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  return true;
+}
+function handleCutClick(e, p) {
+  if (!MOB.cut) return false;
+  if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) {
+    warnHint('⚠ 先拉闸再拆线 — 带电拆线会被拦下');
+    try { log('⚠ 带电拆线被拦下', 'err'); } catch (err) {}
+    return true;
+  }
+  var w = null;
+  // 1) 点到接线柱（屏幕 22px 内最近、且上面有导线）：拆掉该端子上最新接的一根线（再点继续拆下一根）
+  var tid = pickTerminalMob(p);
+  if (tid && T[tid]) {
+    var dt = Math.hypot(T[tid].x - p.x, T[tid].y - p.y) * VIEW.scale;
+    var ws = SIM.wires.filter(function (x) { return x.a === tid || x.b === tid; });
+    if (ws.length && dt <= 22) w = ws[ws.length - 1];
+  }
+  // 2) 否则找点到的那根导线（屏幕 28px 内最近的一根）
+  if (!w) w = pickWireMob(p, mobCoarse() ? 28 : 14);
+  if (!w && tid && !SIM.wires.some(function (x) { return x.a === tid || x.b === tid; })) {
+    hint('该接线柱上没有可拆的导线');
+    return true;
+  }
+  if (!w) { hint('没点到导线 — 对准导线或接线柱再点一次'); return true; }
+  cutWireNow(w);
+  return true;
+}
+function setCutMode(on) {
+  on = !!on;
+  if (MOB.cut === on) return;
+  MOB.cut = on;
+  if (on) { try { closeCtxMenu(); } catch (e) {} SIM.sel = null; try { closeSceneMenu(); } catch (e) {} }
+  try { document.body.classList.toggle('cut-mode', on); } catch (e) {}
+  var b = document.getElementById('btnCut'); if (b) b.classList.toggle('on', on);
+  var rb = document.querySelector('.rail-btn[data-rail="cut"]'); if (rb) rb.classList.toggle('on', on);
+  var bar = document.getElementById('cutBar'); if (bar) bar.classList.toggle('hidden', !on);
+  var wb = document.getElementById('wireBar'); if (wb && on) wb.classList.add('hidden');
+  if (on) {
+    hint('拆线模式：点导线或接线柱上的导线直接拆除（可连续拆）');
+    try { log('✂ 进入拆线模式', 'info'); } catch (e) {}
+  } else {
+    SIM.hoverWire = null;
+    hint('已退出拆线模式 · 正常接线');
+  }
+}
+function toggleCutMode() { setCutMode(!MOB.cut); }
+
+(function initMobileCutUI() {
+  var btn = document.getElementById('btnCut');
+  if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); toggleCutMode(); });
+  var exit = document.getElementById('cutExit');
+  if (exit) exit.addEventListener('click', function () { setCutMode(false); });
+  var wc = document.getElementById('wireBarCancel');
+  if (wc) wc.addEventListener('click', function () { SIM.sel = null; hint('已取消接线'); });
+  // 工具轨加「拆线」按钮（放在重做下面）
+  try {
+    var rail = document.getElementById('toolRail');
+    if (rail && !rail.querySelector('.rail-btn[data-rail="cut"]')) {
+      var rb = document.createElement('button');
+      rb.className = 'rail-btn'; rb.dataset.rail = 'cut'; rb.dataset.tip = '拆线模式（点导线 / 接线柱拆线）';
+      rb.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + v5MenuIcon('cut') + '"/></svg>';
+      var redo = rail.querySelector('.rail-btn[data-rail="redo"]');
+      if (redo && redo.parentNode === rail) rail.insertBefore(rb, redo.nextSibling); else rail.appendChild(rb);
+      rb.addEventListener('click', function () { toggleCutMode(); });
+    }
+  } catch (e) {}
+  // 快捷键 X（输入框 / 对话框聚焦时不抢）
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+    if (typeof DD !== 'undefined' && DD.open) return;
+    if (e.key === 'x' || e.key === 'X') { e.preventDefault(); toggleCutMode(); }
+    if (e.key === 'Escape' && MOB.cut) { setCutMode(false); }
+  });
+  // 接线起点辅助条
+  setInterval(function () {
+    var wb = document.getElementById('wireBar');
+    if (!wb) return;
+    var show = !!(MOB.cut === false && SIM.sel && T[SIM.sel]);
+    wb.classList.toggle('hidden', !show);
+    if (show) {
+      var txt = document.getElementById('wireBarTxt');
+      if (txt) {
+        var n = 0; for (var i = 0; i < SIM.wires.length; i++) if (SIM.wires[i].a === SIM.sel || SIM.wires[i].b === SIM.sel) n++;
+        txt.textContent = '接线起点：' + termName(SIM.sel) + (n ? '（已有 ' + n + ' 根线，接同一根可拆）' : '');
+      }
+    }
+  }, 120);
+})();
+
+/* ── 防误触二次确认 ── */
+function mobShowConfirm(title, text, cb) {
+  var mask = document.getElementById('mConfirm');
+  if (!mask) { if (cb) cb(); return; }
+  document.getElementById('mcTitle').textContent = title;
+  document.getElementById('mcText').textContent = text;
+  MOB._cb = cb || null;
+  mask.classList.remove('hidden');
+}
+function mobCloseConfirm() {
+  var mask = document.getElementById('mConfirm');
+  if (mask) mask.classList.add('hidden');
+  MOB._cb = null;
+}
+(function initMobileConfirm() {
+  var mask = document.getElementById('mConfirm');
+  if (!mask) return;
+  var cancel = document.getElementById('mcCancel'), ok = document.getElementById('mcOk');
+  if (cancel) cancel.addEventListener('click', function (e) { e.stopPropagation(); mobCloseConfirm(); });
+  if (ok) ok.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var cb = MOB._cb;
+    mobCloseConfirm();
+    MOB.bypass = true;
+    try { if (cb) cb(); } finally { MOB.bypass = false; }
+  });
+  mask.addEventListener('mousedown', function (e) { if (e.target === mask) mobCloseConfirm(); });
+  // 捕获阶段拦截破坏性入口（触屏上先确认再执行）
+  document.addEventListener('click', function (e) {
+    if (!mobCoarse() || MOB.bypass) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var clearBtn = t.closest('#btnClear');
+    if (clearBtn && !clearBtn.closest('#mConfirm')) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      mobShowConfirm('清空当前场景', '将清空当前画布上的全部接线与临时改动（清空后可用撤销恢复）。确定清空？', function () { clearBtn.click(); });
+      return;
+    }
+    var autoBtn = t.closest('#btnAuto');
+    if (autoBtn && SIM.wires.length > 0) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      mobShowConfirm('套用标准接线', '将替换当前画布上的 ' + SIM.wires.length + ' 根接线，确定套用？', function () { autoBtn.click(); });
+      return;
+    }
+    var sItem = t.closest('#sceneMenu .scene-item');
+    if (sItem && SIM.wires.length > 0) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      var nm = sItem.textContent.trim();
+      mobShowConfirm('切换场景', '切换到「' + nm + '」会清空当前 ' + SIM.wires.length + ' 根接线，确定切换？', function () { sItem.click(); });
+      return;
+    }
+  }, true);
+})();
+
+/* ── 少用软键盘：数值输入 inputmode + 聚焦滚入可视区 ── */
+(function initInputHelp() {
+  function enhance() {
+    try {
+      document.querySelectorAll('input[type=number]').forEach(function (inp) {
+        if (inp.dataset.mobInp) return;
+        inp.dataset.mobInp = '1';
+        var step = inp.getAttribute('step') || '1';
+        inp.setAttribute('inputmode', step.indexOf('.') >= 0 ? 'decimal' : 'numeric');
+        inp.setAttribute('enterkeyhint', 'done');
+      });
+      document.querySelectorAll('input[type=text]').forEach(function (inp) {
+        if (inp.dataset.mobInp) return;
+        inp.dataset.mobInp = '1';
+        inp.setAttribute('enterkeyhint', 'done');
+        inp.setAttribute('autocapitalize', 'off');
+        inp.setAttribute('autocorrect', 'off');
+      });
+      var ls = document.getElementById('libSearch');
+      if (ls && !ls.dataset.mobSearch) { ls.dataset.mobSearch = '1'; ls.setAttribute('inputmode', 'search'); ls.setAttribute('enterkeyhint', 'search'); }
+    } catch (e) {}
+  }
+  enhance();
+  setInterval(enhance, 900);
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    setTimeout(function () { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { try { t.scrollIntoView(); } catch (e2) {} } }, 320);
+  });
+})();
+
+/* ── 万用表 / 手持仪表在手机端的补充操作 ── */
+(function initMobileDmm() {
+  var lcd = document.querySelector('#dmm .dmm-lcd');
+  if (lcd) {
+    lcd.setAttribute('title', '点按切换档位');
+    lcd.addEventListener('click', function () {
+      if (!mobCoarse()) return;
+      try {
+        var ids = DMM_MODES.map(function (m) { return m.id; });
+        var cur = ids.indexOf(DMM.mode);
+        var next = DMM_MODES[(cur + 1) % DMM_MODES.length];
+        setDmmMode(next.id);
+        hint('万用表档位：' + next.name);
+      } catch (e) {}
+    });
+  }
+})();
+
+/* ── 手机返回键（Android WebView / Tauri）：先关浮层，再按一次退出 ── */
+(function initMobileBack() {
+  if (!mobCoarse() || !window.history || !history.pushState) return;
+  try { history.pushState({ __tzRoot: 1 }, ''); } catch (e) { return; }
+  var pendingExitTimer = null;
+  function closeTop() {
+    try { var mc = document.getElementById('mConfirm'); if (mc && !mc.classList.contains('hidden')) { mobCloseConfirm(); return true; } } catch (e) {}
+    try { if (typeof CTX !== 'undefined' && CTX.open) { closeCtxMenu(); return true; } } catch (e) {}
+    try { var sp = document.getElementById('scenePick'); if (sp && sp.classList.contains('open')) { sp.classList.remove('open'); return true; } } catch (e) {}
+    try { if (typeof helpOpen !== 'undefined' && helpOpen) { closeHelp(); return true; } } catch (e) {}
+    try { if (typeof DD !== 'undefined' && DD.open) { closeDeviceDialog(); return true; } } catch (e) {}
+    try {
+      var modals = document.querySelectorAll('#v7Scope.open, #v7Schematic.open, .v6-modal:not(.hidden), #v6ProPanel.open');
+      for (var i = modals.length - 1; i >= 0; i--) {
+        var m = modals[i];
+        var btn = m.querySelector('[data-v7sc="close"], [data-v6close], [data-v6proclose], .v6-x, .dd-close, #v7SchClose, .v7-sch-close');
+        if (btn) { btn.click(); return true; }
+      }
+    } catch (e) {}
+    try { if (MOB.cut) { setCutMode(false); return true; } } catch (e) {}
+    try { if (typeof DMM !== 'undefined' && DMM.open) { toggleDmm(false); return true; } } catch (e) {}
+    try { for (var k = 0; k < 3; k++) { var key = ['clamp', 'phase', 'irt'][k]; if (V5_TOOLS[key] && V5_TOOLS[key].open) { toggleTool(key, false); return true; } } } catch (e) {}
+    try { var lib = document.getElementById('library'); if (lib && lib.classList.contains('open')) { toggleLibrary(false); return true; } } catch (e) {}
+    try { if (SIM.sel) { SIM.sel = null; hint('已取消接线'); return true; } } catch (e) {}
+    try { if (SIM.selComp) { SIM.selComp = null; return true; } } catch (e) {}
+    return false;
+  }
+  window.addEventListener('popstate', function () {
+    if (pendingExitTimer) { clearTimeout(pendingExitTimer); pendingExitTimer = null; }
+    var acted = closeTop();
+    if (acted) {
+      try { history.pushState({ __tzRoot: 1 }, ''); } catch (e) {}
+      return;
+    }
+    // 已到最外层：提示再按一次返回；短时间内不重新压栈，系统下一次返回即退出
+    try { toast('再按一次返回键退出'); } catch (e) {}
+    pendingExitTimer = setTimeout(function () {
+      pendingExitTimer = null;
+      try { history.pushState({ __tzRoot: 1 }, ''); } catch (e) {}
+    }, 1500);
+  });
 })();
 </script>
 </body>
