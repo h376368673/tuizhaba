@@ -1755,9 +1755,10 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
   .mb-item{padding:0 8px}
   .mb-menu{min-width:196px;max-height:68vh;overflow-y:auto}
   .mb-row{padding:8px 10px}
-  /* 工具轨 */
-  #toolRail{width:40px;gap:4px;padding:6px 0}
-  .rail-btn{width:36px;height:36px}
+  /* 工具轨：按钮多于屏高，允许纵向滚动（触摸原生滚动，不接管） */
+  #toolRail{width:40px;gap:4px;padding:6px 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #toolRail::-webkit-scrollbar{display:none}
+  .rail-btn{width:36px;height:36px;flex-shrink:0}
   /* 元件库抽屉 */
   .library{left:40px;width:min(260px,72vw);padding:8px 7px 14px}
   .lib-toggle{left:40px;width:22px;height:64px;font-size:11px}
@@ -1779,13 +1780,15 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
   .form-grid{grid-template-columns:1fr 1fr;gap:8px 10px}
   .dbtn{padding:9px 16px}
   .ctx-item{padding:9px 10px}
-  /* 底栏：横向滚动，所有按钮都在，不换行不隐藏 */
+  /* 底栏：手机上只留唯一入口（推闸 / 拉闸 / 线径 / 缩放百分比）；
+     其余按钮在菜单里都有同功能入口（文件·编辑·视图·工具），不再重复占位。
+     注意：只是手机断点下不显示，桌面端底栏原样保留，按钮的 JS 绑定不受影响。 */
   footer{padding:6px 8px;gap:5px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   footer::-webkit-scrollbar{display:none}
-  footer .btn{flex-shrink:0;padding:7px 11px;font-size:12px}
   footer .btn.primary{padding:7px 18px;font-size:13px}
-  footer .ghost{font-size:11.5px;padding:7px 9px}
-  footer .sep{flex-shrink:0}
+  footer #btnOff{padding:7px 12px;font-size:12.5px}
+  footer .btn.tool,footer #btnFit,footer #btnAuto,footer #btnClear,footer #btnUndo,footer #btnRedo,
+  footer #btnSave,footer #btnLoad,footer #btnExport,footer #btnImport,footer .sep{display:none}
   footer .zoom-ctl{flex-shrink:0}
   /* 提示与日志 */
   #hint{top:8px;font-size:11px;padding:5px 12px;max-width:92vw;white-space:normal;text-align:center}
