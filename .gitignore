@@ -33,3 +33,6 @@ _mdi.js
 .DS_Store
 Thumbs.db
 *.log
+
+# 本地 Android 打包签名（勿提交）
+.android-signing/

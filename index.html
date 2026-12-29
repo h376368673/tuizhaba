@@ -1928,10 +1928,10 @@ body.cut-mode #cv{cursor:crosshair!important}
   #v6Recover{top:40px}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:480px){
-  header{flex-wrap:nowrap;overflow:hidden}
+  header{flex-wrap:nowrap;overflow:visible}   /* 不能 hidden：会裁掉顶栏场景下拉菜单 */
   .scene-pick{margin-left:4px}
   .scene-trigger{max-width:120px}
-  .meters{flex-wrap:nowrap}
+  .meters{flex-wrap:nowrap;min-width:0;overflow:hidden}
 }
 @media (pointer:coarse) and (max-height:480px){
   header{padding:2px 6px;gap:3px 6px}
@@ -2025,6 +2025,44 @@ body.cut-mode #cv{cursor:crosshair!important}
 @media (max-width:700px){
   .wt-row{flex-wrap:wrap}
   .wt-t{width:100%}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   手机端优化 v6.4-mobile（第 3 轮：确认层级、触摸渲染 flush、工具更多面板、键盘态、框选/原理图/示波器触屏）
+   ══════════════════════════════════════════════════════════════ */
+#mConfirm{position:fixed;inset:0;z-index:160;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* 工具轨「更多」网格弹层 */
+#mMore{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;background:rgba(3,6,10,.72);backdrop-filter:blur(4px)}
+#mMore.open{display:flex}
+.m-more-box{width:min(560px,92vw);max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,#151f2a,#0e151e);border:1px solid #33485f;border-radius:14px;padding:10px 10px 12px;box-shadow:0 30px 80px -18px rgba(0,0,0,.95);color:#c9d6e4}
+.m-more-head{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;font-size:14px;font-weight:800;color:#e4edf6}
+.m-more-head button{margin-left:auto;appearance:none;width:38px;height:38px;border-radius:9px;border:1px solid #2a3a4e;background:#16222f;color:#c9d6e4;font-size:20px;line-height:1}
+.m-more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:6px}
+.m-more-item{appearance:none;display:flex;align-items:center;gap:7px;min-height:46px;padding:8px 9px;border-radius:10px;border:1px solid #263a51;background:linear-gradient(180deg,#182434,#101925);color:#cfe0f2;font-family:inherit;font-size:12px;font-weight:700;text-align:left;cursor:pointer}
+.m-more-item svg{width:18px;height:18px;fill:#ffb454;flex-shrink:0}
+.m-more-item.on{border-color:#8a5a22;color:#ffc46b}
+.m-more-item:active{background:#223247}
+@media (pointer:coarse),(max-width:820px){
+  .rail-btn.m-rare{display:none!important}
+  .rail-btn.m-more{color:#ffb454;border-color:#3b4d63}
+  #v7MqChip{pointer-events:none!important}
+  #v7MqChip .mqbtn{pointer-events:auto}
+  #v7MqChip #v7MqInfo{pointer-events:none}
+  #v7ScopeCv{touch-action:none}
+  .v7-sch-tip{display:none!important}
+  .v7-sch-bar{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .v7-sch-bar::-webkit-scrollbar{display:none}
+  .v7-sch-bar .v6-btn{flex-shrink:0}
+  #v7Scope .v7-sc-events{-webkit-overflow-scrolling:touch}
+}
+/* 软键盘弹出时的对话框：全屏化、正文可滚、底部操作栏保持可见 */
+@media (pointer:coarse){
+  html.kbd-open .modal-mask,html.kbd-open .v6-modal{align-items:flex-start!important;padding:0!important}
+  html.kbd-open .dev-dialog,html.kbd-open .help-dialog,html.kbd-open .v6-dialog{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border-radius:0!important}
+  html.kbd-open .dd-body{flex:1!important;min-height:0!important;max-height:none!important}
+  html.kbd-open .v6-body{flex:1!important;min-height:0!important}
+  html.kbd-open .dd-foot .dd-hint,html.kbd-open .v6-foot .v6-hint{display:none}
+  html.kbd-open .dd-body .num-step input[type=number]{font-size:16px!important}
 }
 </style>
 </head>
@@ -2363,13 +2401,36 @@ body.cut-mode #cv{cursor:crosshair!important}
 <script>
 "use strict";
 /* 周期性刷新用：内容没变就不重写 innerHTML（手机触屏点按不被 DOM 重建吞掉，也减少重排开销） */
+window.__TZ_PENDING = [];
+function tzApplyHTML(el, html) {
+  if (!el || el.__tzHtml === html) return false;
+  el.__tzHtml = html;
+  var st = el.scrollTop || 0;
+  el.innerHTML = html;
+  if (st) el.scrollTop = st;      // 重绘后保留滚动位置（课程任务卡长文等）
+  return true;
+}
+function tzFlushPendingHTML() {
+  var arr = window.__TZ_PENDING || [];
+  window.__TZ_PENDING = [];
+  for (var i = 0; i < arr.length; i++) {
+    var el = arr[i];
+    if (!el || el.__tzPending === undefined) continue;
+    var h = el.__tzPending; el.__tzPending = undefined;
+    tzApplyHTML(el, h);
+  }
+}
 function setHTMLCached(el, html) {
   if (!el) return false;
-  if (window.__TZ_TOUCH_ACTIVE && el.__tzHtml !== undefined) return false;   // 手指正在触摸时先不重建
-  if (el.__tzHtml === html) return false;
-  el.__tzHtml = html;
-  el.innerHTML = html;
-  return true;
+  // 手指正在触摸（且 2 秒内有过触摸事件）时先不重建 DOM，避免点按被吞；记下最新内容待松手后统一补刷
+  var touching = window.__TZ_TOUCH_ACTIVE && (Date.now() - (window.__TZ_TOUCH_TS || 0) < 2000);
+  if (touching && el.__tzHtml !== undefined) {
+    el.__tzPending = html;
+    if (window.__TZ_PENDING.indexOf(el) < 0) window.__TZ_PENDING.push(el);
+    return false;
+  }
+  el.__tzPending = undefined;
+  return tzApplyHTML(el, html);
 }
 /* ══════════════════════════════════════════════════════════════════
    推闸吧 · 电工接线模拟器
@@ -4409,7 +4470,7 @@ function fit() {
   if (top < 8)         VIEW.y += 8 - top;
   if (bot > h - 8)     VIEW.y -= bot - (h - 8);
 }
-window.addEventListener('resize', fit);
+window.addEventListener('resize', function () { if (typeof tzHandleResize === 'function') tzHandleResize(); else fit(); });
 
 function rr(c, x, y, w, h, r) {
   c.beginPath();
@@ -6359,7 +6420,7 @@ cv.addEventListener('mousemove', e => {
 
   if (dragState && dragState.mode === 'aim') {
     if (typeof V5_TOOLS !== 'undefined' && V5_TOOLS.irt && V5_TOOLS.irt.open) V5_TOOLS.irt.aim = p;
-    else if (typeof V6_PRO !== 'undefined' && V6_PRO.open && V6_PRO.tab === 'pen') { const tA = pickTerminal(p); if (tA) SIM.hoverT = tA; }
+    else if (typeof V6_PRO !== 'undefined' && V6_PRO.open && V6_PRO.tab === 'pen') { SIM.hoverT = pickTerminal(p); V6_PRO.penTid = SIM.hoverT; }
     return;
   }
   if (dragState) {
@@ -6452,22 +6513,24 @@ cv.addEventListener('click', e => {
   if (typeof handleCutClick === 'function' && handleCutClick(e, p)) return;
   // 验电笔页 / 红外测温枪工作时：点击只用于瞄准测量，不触发接线 / 开关 / 选中（手机端防误触）
   if (typeof penOrIrtClick === 'function' && penOrIrtClick(e, p)) return;
-  // 已选接线起点时，手机小屏点偏到空白 / 元件不再直接取消起点（避免重来）：只有再点起点、点「取消接线」或按 Esc / 返回键才取消
-  if (SIM.sel && !pickTerminal(p)) {
+  const tidFirst = pickTerminal(p);
+  // 已选接线起点时（仅手机端）：小屏点偏到空白 / 元件不再直接取消起点（避免重来）：只有再点起点、点「取消接线」或按 Esc / 返回键才取消；桌面保持原行为
+  if (typeof mobCoarse === 'function' && mobCoarse() && SIM.sel && !tidFirst) {
     hint('接线起点仍是 ' + termName(SIM.sel) + ' — 对准目标接线柱再点，或点上方「取消接线」');
     return;
   }
 
-  // 漏电保护器面板上的 T 试验按钮 / R 复位按钮 可直接点（手机端按屏幕像素放大热区）
-  if (RCD.show) {
+  // 漏电保护器面板上的 T 试验按钮 / R 复位按钮 可直接点（端子优先；手机端按屏幕像素放大热区，且阈值不低于按钮视觉半径）
+  if (RCD.show && !tidFirst) {
     const L = rcdLayout();
     const mobHit = (typeof mobCoarse === 'function') && mobCoarse();
     const dT = Math.hypot(p.x - L.tBtn.x, p.y - L.tBtn.y) * VIEW.scale;
     const dR = Math.hypot(p.x - L.rBtn.x, p.y - L.rBtn.y) * VIEW.scale;
-    const tLim = mobHit ? 22 : (L.tBtn.r + 4) * VIEW.scale;
-    const rLim = mobHit ? 18 : (L.rBtn.r + 3) * VIEW.scale;
-    if (dT <= tLim && dT <= dR) { rcdPressTest(); return; }
-    if (dR <= rLim) {
+    const tLim = mobHit ? Math.max(L.tBtn.r * VIEW.scale + 4, 16) : (L.tBtn.r + 4) * VIEW.scale;
+    const rLim = mobHit ? Math.max(L.rBtn.r * VIEW.scale + 4, 14) : (L.rBtn.r + 3) * VIEW.scale;
+    const hitT = dT <= tLim, hitR = dR <= rLim;
+    if (hitT && (!hitR || dT <= dR)) { rcdPressTest(); return; }
+    if (hitR) {
       if (SIM.rcd.tripped) { rcdReset(); hint('漏保已复位'); }
       else { log('○ 漏保复位按钮 R：当前未跳闸，无需复位', 'info'); playSwitch(); }
       return;
@@ -7429,7 +7492,7 @@ function doSave() {
 }
 
 function doLoad() {
-  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('读取本机存档', '读取本机存档会覆盖当前画布上的内容，确定读取？', doLoad)) return;
+  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('读取本机存档', '读取本机存档会覆盖当前画布上的内容，确定读取？', function () { if (typeof mobWithUndo === 'function') mobWithUndo('读取存档', doLoad); else doLoad(); })) return;
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) { warnHint('本机没有存档'); return; }
@@ -7454,17 +7517,18 @@ async function doExport() {
     } catch (err) { log('导出失败：' + (err && err.message ? err.message : err), 'err'); }
     return;
   }
+  if (typeof tzSaveFile === 'function' && tzSaveFile(fname, data)) { log('⬇ 已导出文件：' + fname, 'ok'); hint('已导出：' + fname); return; }
   const blob = new Blob([data], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = fname;
-  a.click();
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   log('⬇ 已导出文件', 'ok');
 }
 
 async function doImport() {
-  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('导入 JSON 文件', '导入存档会覆盖当前画布上的内容，确定导入？', doImport)) return;
+  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('导入 JSON 文件', '导入存档会覆盖当前画布上的内容，确定导入？', function () { if (typeof mobWithUndo === 'function') mobWithUndo('导入存档', doImport); else doImport(); })) return;
   // 桌面版：原生「打开」对话框，Rust 端校验 JSON 后把文本交给前端
   if (NATIVE_SHELL && NATIVE_SHELL.kind === 'tauri') {
     try {
@@ -7500,7 +7564,9 @@ async function doImport() {
       }
     };
     rd.readAsText(f);
+    setTimeout(() => { try { inp.remove(); } catch (e) {} }, 500);
   });
+  try { inp.style.position = 'fixed'; inp.style.left = '-9999px'; inp.style.top = '0'; document.body.appendChild(inp); } catch (e) {}
   inp.click();
 }
 
@@ -17405,7 +17471,9 @@ function applyGwPos(k) {
   const w = grc.width || 250, h = grc.height || el.offsetHeight || 290;
   const maxX = Math.max(50, stEl.clientWidth - w - 4), maxY = Math.max(4, stEl.clientHeight - h - 4);
   if (st.x == null) {
-    st.x = stEl.clientWidth - 258 - w - 12;
+    const insEl = document.getElementById('inspector');
+    const insW = (insEl && !insEl.classList.contains('hidden')) ? (insEl.offsetWidth || 258) : 0;
+    st.x = stEl.clientWidth - insW - w - 12;
     st.y = 48;
   }
   st.x = Math.max(50, Math.min(st.x, maxX));
@@ -17865,10 +17933,14 @@ function takeScreenshot() {
     c2.fillStyle = g; c2.fillRect(0, 0, tmp.width, tmp.height);
     c2.drawImage(cv, 0, 0);
     const url = tmp.toDataURL('image/png');
-    const a = document.createElement('a');
     const scName = (SCENES[SCENE_ID] || {}).name || SCENE_ID;
-    a.download = '推闸吧-' + scName + '-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '') + '.png';
-    a.href = url; a.click();
+    const shotName = '推闸吧-' + scName + '-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '') + '.png';
+    if (typeof tzSaveFile === 'function' && tzSaveFile(shotName, url)) {
+      log('📷 已导出画布截图：' + shotName, 'ok'); toast('已导出截图 PNG（相册/下载目录）'); return;
+    }
+    const a = document.createElement('a');
+    a.download = shotName;
+    a.href = url; document.body.appendChild(a); a.click(); a.remove();
     log('📷 已导出画布截图：' + a.download, 'ok');
     toast('已导出截图 PNG');
   } catch (e) { log('截图失败：' + e.message, 'err'); }
@@ -18524,7 +18596,7 @@ function updateQuickbarV5() {
   const k = compKind(sel), qa = compQuickAction(sel), stInfo = compStatusInfo(sel);
   const canDel = !(k === 'psu' || k === 'rcd' || k === 'bus') && !SIM.live && !isLiveMain();
   const key = compCode(sel) + '|' + (stInfo.text || '') + '|' + SIM.live + '|' + Math.round(VIEW.scale * 100) + ',' + Math.round(VIEW.x) + ',' + Math.round(VIEW.y) + ',' + rc.join(',') + '|' + (qa ? qa.label : '');
-  if (key !== V5_QB_KEY) {
+  if (key !== V5_QB_KEY && !window.__TZ_TOUCH_ACTIVE) {
     V5_QB_KEY = key;
     qb.innerHTML =
       (qa ? '<button class="qb-btn pri" data-qb="quick">' + qa.icon + ' ' + escapeHtml(qa.label) + '</button><span class="qb-sep"></span>' : '') +
@@ -19946,6 +20018,7 @@ function hint(txt, alert) {
 /* ── 下载工具 ── */
 function v6DownloadText(name, text, mime) {
   try {
+    if (typeof tzSaveFile === 'function' && tzSaveFile(name, text)) return true;
     const a = document.createElement('a');
     a.href = 'data:' + (mime || 'application/json') + ';charset=utf-8,' + encodeURIComponent(text);
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -19954,8 +20027,10 @@ function v6DownloadText(name, text, mime) {
 }
 function v6DownloadCanvas(name, canvas) {
   try {
+    const durl = canvas.toDataURL('image/png');
+    if (typeof tzSaveFile === 'function' && tzSaveFile(name, durl)) return true;
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png'); a.download = name;
+    a.href = durl; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     return true;
   } catch (e) { return false; }
@@ -21030,7 +21105,7 @@ function v6SlotSave(name) {
   return true;
 }
 function v6SlotLoad(id) {
-  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('读取存档', '读取存档会覆盖当前画布上的内容，确定读取？', function () { v6SlotLoad(id); })) return;
+  if (typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('读取存档', '读取存档会覆盖当前画布上的内容，确定读取？', function () { if (typeof mobWithUndo === 'function') mobWithUndo('读取存档', function () { v6SlotLoad(id); }); else v6SlotLoad(id); })) return;
   const slots = v6GetSlots(); const s = slots.find(x => x.id === id); if (!s) return;
   try {
     deserialize(JSON.parse(JSON.stringify(s.json)));
@@ -21089,11 +21164,14 @@ function v6AutoSaveNow() {
   } catch (e) { return false; }
 }
 function v6RestoreAutosave(silent) {
+  if (!silent && typeof mobConfirmIfNeeded === 'function' && mobConfirmIfNeeded('恢复上次自动保存', '将用自动保存覆盖当前画布内容，确定恢复？', function () { v6RestoreAutosave(); })) return false;
   const a = v6LoadJSON(V6_KEYS.auto, null);
   if (!a || !a.json) { if (!silent) toast('没有可恢复的自动保存'); return false; }
   try {
+    if (typeof historyTickV5 === 'function') { try { historyTickV5(); } catch (e0) {} }
     deserialize(JSON.parse(JSON.stringify(a.json)));
     SIM.dirty = true; SIM.solved = false; SIM.live = false;
+    if (typeof pushUndoSnap === 'function') { try { pushUndoSnap('恢复自动保存'); } catch (e0) {} }
     if (typeof syncButtons === 'function') syncButtons();
     fit(); log('⏪ 已恢复上次自动保存的现场（' + (a.scene || '') + ' · ' + v6TimeStr(a.ts) + '）', 'ok');
     if (!silent) toast('已恢复上次现场');
@@ -21118,8 +21196,8 @@ function v6OpenWireList() {
     document.getElementById('app').appendChild(wrap.firstElementChild);
     el = document.getElementById('v6WireList');
     el.addEventListener('click', e => {
-      if (e.target === el) { el.classList.add('hidden'); return; }
-      const cl = e.target.closest('[data-v6close]'); if (cl) { const m = document.getElementById(cl.dataset.v6close); if (m) m.classList.add('hidden'); return; }
+      if (e.target === el) { el.classList.add('hidden'); V6.wireListOpen = false; return; }
+      const cl = e.target.closest('[data-v6close]'); if (cl) { const m = document.getElementById(cl.dataset.v6close); if (m) m.classList.add('hidden'); if (cl.dataset.v6close === 'v6WireList') V6.wireListOpen = false; return; }
       // 导线清单里的「✂ 拆」按钮：拆掉该导线（支持撤销；带电拦截）
       const cutBtn = e.target.closest('[data-v6wcut]');
       if (cutBtn) {
@@ -22364,25 +22442,26 @@ function v7EnsureSchDom() {
   const svg = document.getElementById('v7SchSvg');
   svg.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('[data-v7sch]')) return;
-    // 手机端：按屏幕像素找最近接线柱（原理图缩放较小时也能点中）
+    const wg0 = e.target.closest ? e.target.closest('[data-wid]') : null;
+    const pin0 = e.target.closest ? e.target.closest('[data-tid]') : null;
+    // 手机端：按屏幕像素吸附最近接线柱，但优先保留导线命中（否则低倍缩放下导线永远选不中）
     if (typeof mobCoarse === 'function' && mobCoarse()) {
       try {
         const r = svg.getBoundingClientRect();
         const sx = e.clientX - r.left, sy = e.clientY - r.top;
-        const v = V7.schView; let best = null, bd = 22;
+        const v = V7.schView; let best = null, bdist = Infinity;
         for (const k in T) {
           const t = T[k]; if (!t) continue;
-          const px = v.tx + t.x * v.s, py = v.ty + t.y * v.s;
-          const d = Math.hypot(px - sx, py - sy);
-          if (d < bd) { bd = d; best = k; }
+          const d = Math.hypot(v.tx + t.x * v.s - sx, v.ty + t.y * v.s - sy);
+          if (d < bdist) { bdist = d; best = k; }
         }
-        if (best) { v7SchPinClick(best); return; }
+        if (wg0 && bdist > 10) { v7SchWireClick(Number(wg0.getAttribute('data-wid'))); return; }
+        const lim = Math.max(10, Math.min(22, 18 * v.s + 8));
+        if (best && bdist <= lim) { v7SchPinClick(best); return; }
       } catch (er) {}
     }
-    const pin = e.target.closest ? e.target.closest('[data-tid]') : null;
-    if (pin) { v7SchPinClick(pin.getAttribute('data-tid')); return; }
-    const wg = e.target.closest ? e.target.closest('[data-wid]') : null;
-    if (wg) { v7SchWireClick(Number(wg.getAttribute('data-wid'))); return; }
+    if (pin0) { v7SchPinClick(pin0.getAttribute('data-tid')); return; }
+    if (wg0) { v7SchWireClick(Number(wg0.getAttribute('data-wid'))); return; }
   });
   // 滚轮缩放
   svg.addEventListener('wheel', e => {
@@ -22426,7 +22505,11 @@ function v7SchFit() {
   const svg = document.getElementById('v7SchSvg'); if (!svg) return;
   const W = svg.clientWidth || cv.clientWidth, H = svg.clientHeight || cv.clientHeight;
   const b = v7SchBounds(); const bw = Math.max(10, b.maxX - b.minX), bh = Math.max(10, b.maxY - b.minY);
-  const top = 62, pad = 26;
+  let top = 62, pad = 26;
+  if (typeof mobCoarse === 'function' && mobCoarse()) {
+    const bar = document.querySelector('#v7Schematic .v7-sch-bar');
+    if (bar) top = Math.min(H * 0.45, bar.getBoundingClientRect().height + 14); else top = 54;
+  }
   const s = Math.min((W - pad * 2) / bw, (H - top - pad) / bh);
   V7.schView.s = Math.max(0.2, Math.min(2.4, s));
   V7.schView.tx = (W - bw * V7.schView.s) / 2 - b.minX * V7.schView.s;
@@ -22553,7 +22636,7 @@ function v7RenderSchematic() {
     const burn = SIM.wireSt[w.id] && SIM.wireSt[w.id].burned;
     const wCol = burn ? '#8a4a3a' : color;
     let seg = '<g class="v7-wg" data-wid="' + w.id + '">';
-    const hitW = (typeof mobCoarse === 'function' && mobCoarse()) ? Math.max(14, Math.min(54, 22 / Math.max(0.15, V7.schView.s))) : 14;
+    const hitW = (typeof mobCoarse === 'function' && mobCoarse()) ? Math.max(14, Math.min(90, 18 / Math.max(0.15, V7.schView.s))) : 14;
     seg += '<path d="' + rt.d + '" fill="none" stroke="transparent" stroke-width="' + hitW.toFixed(1) + '" style="pointer-events:stroke;cursor:pointer" class="v7-wire-hit"/>';
     if (isPE) { seg += '<path d="' + rt.d + '" fill="none" stroke="#e7c53a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="' + (selW ? '1' : '.95') + '"/>'; seg += '<path d="' + rt.d + '" fill="none" stroke="' + wCol + '" stroke-width="5.5" stroke-linecap="butt" stroke-dasharray="8 6" opacity=".95"/>'; }
     else seg += '<path d="' + rt.d + '" fill="none" stroke="' + wCol + '" stroke-width="' + (selW ? '4.4' : (I > 20 ? '3.6' : '2.6')) + '" stroke-linecap="round" stroke-linejoin="round"' + (burn ? ' stroke-dasharray="3 4"' : '') + '/>';
@@ -22629,8 +22712,10 @@ function v7SchPinClick(tid) {
   }
   if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线'); v7RenderSchematic(); return; }
   const exist = SIM.wires.find(w => (w.a === SIM.sel && w.b === tid) || (w.a === tid && w.b === SIM.sel));
+  try { historyTickV5(); } catch (e0) {}
   if (exist) {
     removeWire(exist);
+    try { pushUndoSnap('剪断导线'); } catch (e0) {}
     log('✂ 剪断 ' + shortName(exist.a) + ' — ' + shortName(exist.b), 'info');
     hint('已剪断导线 #' + exist.id);
   } else {
@@ -22640,6 +22725,7 @@ function v7SchPinClick(tid) {
       SIM.sel = null; v7RenderSchematic(); return;
     }
     const nid = addWire(SIM.sel, tid);
+    try { pushUndoSnap('接线'); } catch (e0) {}
     log('＋ 接线 #' + nid + ' ' + shortName(SIM.sel) + ' — ' + shortName(tid) + ' · ' + SIM.gauge + 'mm²', 'info');
     hint('已接线：' + shortName(SIM.sel) + ' — ' + shortName(tid));
   }
@@ -22668,7 +22754,7 @@ function v7ToggleSchematic(force) {
     if (V7.marqueeOn) v7ToggleMarquee(false);
     try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
     v7SchFit(); v7RenderSchematic();
-    hint('原理图视图：可直接在图上点接线柱接线 / 剪线；滚轮缩放，拖动空白平移');
+    hint((typeof mobCoarse === 'function' && mobCoarse()) ? '原理图视图：点接线柱接线 / 再点一次剪线 · 点导线选中后按上方「✂ 删除选中导线」· 双指或 ＋/－ 缩放，拖空白平移' : '原理图视图：可直接在图上点接线柱接线 / 剪线；滚轮缩放，拖动空白平移');
   } else {
     V7.schSelWire = null;
   }
@@ -22858,7 +22944,7 @@ function v7ToggleMarquee(force) {
   const el = document.getElementById('v7Marquee'); if (el) el.classList.toggle('on', want);
   if (want) {
     if (V7.schOpen) v7ToggleSchematic(false);
-    hint('框选模式：拖动画框多选 · 拖动成组移动 · Ctrl+C / Ctrl+V 复制粘贴 · Delete 删除 · Esc 退出');
+    hint((typeof mobCoarse === 'function' && mobCoarse()) ? '框选模式：拖动框选 / 拖动成组移动 · 用底部按钮条复制、粘贴、删除、退出' : '框选模式：拖动画框多选 · 拖动成组移动 · Ctrl+C / Ctrl+V 复制粘贴 · Delete 删除 · Esc 退出');
     v7MqDraw();
   } else { V7.sel = []; V7.drag = null; }
   try { syncRailV7 && syncRailV7(); } catch (e) {}
@@ -22884,9 +22970,11 @@ function v7DeleteSelection() {
   v7PruneSel();
   if (!V7.sel.length) return false;
   if (isLiveMain() || SIM.live) { warnHint('⚠ 先拉闸断电，再删除元件'); return true; }
+  try { historyTickV5(); } catch (e0) {}
   let n = 0;
   for (const id of V7.sel) { const c = v7FindComp(id); if (c && id !== 'PSU' && id !== 'RCD') { try { removeComponent(c); n++; } catch (e) {} } }
   V7.sel = []; SIM.selComp = null; SIM.dirty = true; invalidateDC();
+  if (n) { try { pushUndoSnap('批量删除元件'); } catch (e0) {} }
   if (n) { log('✂ 批量删除 ' + n + ' 个元件', 'info'); hint('已删除 ' + n + ' 个元件'); }
   v7MqDraw(); V7.schSig = '';
   return true;
@@ -23632,7 +23720,11 @@ function v7EnsureStudioDom() {
     else if (act === 'snap') { v7StCaptureSnap(); v7StRenderSide(); toast('已把当前画布存为题目底图快照'); }
     else if (act === 'gen') v7StGenerate(false);
     else if (act === 'export') v7StGenerate(true);
-    else if (act === 'copy') { if (!V7_ST.outJson) { if (!v7StGenerate(false)) return; } try { navigator.clipboard.writeText(V7_ST.outJson).then(() => toast('已复制题包 JSON 到剪贴板'), () => toast('复制失败，请手动选择文本框内容')); } catch (er) { toast('复制失败，请手动复制'); } }
+    else if (act === 'copy') {
+      if (!V7_ST.outJson) { if (!v7StGenerate(false)) return; }
+      if (typeof tzCopyText === 'function' && tzCopyText(V7_ST.outJson)) { toast('已复制题包 JSON 到剪贴板'); return; }
+      try { navigator.clipboard.writeText(V7_ST.outJson).then(() => toast('已复制题包 JSON 到剪贴板'), () => toast('复制失败，请手动选择文本框内容')); } catch (er) { toast('复制失败，请手动复制'); }
+    }
     else if (act === 'clear') { V7_ST.title = ''; V7_ST.desc = ''; V7_ST.xp = 60; V7_ST.pass = 80; V7_ST.wiresMode = 'clear'; V7_ST.rules = []; V7_ST.snap = null; V7_ST.outJson = ''; V7_ST.lastMsg = ''; v7StRenderAll(); }
   });
   el.addEventListener('input', e => {
@@ -24399,7 +24491,9 @@ window.__solve = solveCircuit;
     var cvEl = document.getElementById('cv');
     if (!el) return false;
     if (el === cvEl || (cvEl && cvEl.contains(el))) return true;
-    return !!(el.closest && el.closest('#v7Marquee'));   // 框选遮罩上同样允许双指缩放 / 平移
+    if (el.closest && el.closest('#v7Marquee')) return true;     // 框选遮罩上同样允许双指缩放 / 平移
+    if (el.closest && el.closest('#v7Schematic')) return true;   // 原理图视图上双指缩放 / 平移原理图本身
+    return false;
   }
 
   function endSingle(noClick) {
@@ -24426,8 +24520,8 @@ window.__solve = solveCircuit;
   function onTouchStart(e) {
     if (e.touches.length >= 2) {
       if (pinch) { e.preventDefault(); return; }
-      // 只接管画布上的双指手势；在弹窗 / 列表上双指操作交还给系统
-      if (!st && !tzGestureArea(e.target)) return;
+      // 只接管画布 / 框选 / 原理图上的双指手势；在弹窗 / 列表 / 普通浮层上双指操作交还给系统
+      if (!(st && st.gesture) && !tzGestureArea(e.target)) return;
       if (st) endSingle(true);
       var a = e.touches[0], b = e.touches[1];
       pinch = { d: dist(a, b), cx: (a.clientX + b.clientX) / 2, cy: (a.clientY + b.clientY) / 2 };
@@ -24440,8 +24534,8 @@ window.__solve = solveCircuit;
     try { var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae !== e.target) ae.blur(); } catch (err) {}
     var t = e.touches[0];
     e.preventDefault();
-    window.__TZ_TOUCH_ACTIVE = true;
-    st = { id: t.identifier, target: e.target, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: Date.now(), moved: false, long: false, timer: null };
+    window.__TZ_TOUCH_ACTIVE = true; window.__TZ_TOUCH_TS = Date.now();
+    st = { id: t.identifier, target: e.target, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: Date.now(), moved: false, long: false, timer: null, gesture: tzGestureArea(e.target) };
     st.target.dispatchEvent(ev('mousedown', st.x, st.y, { buttons: 1, detail: 1 }));
     st.target.dispatchEvent(ev('mousemove', st.x, st.y, { buttons: 1 }));
     st.timer = setTimeout(function () {
@@ -24453,6 +24547,7 @@ window.__solve = solveCircuit;
   }
 
   function onTouchMove(e) {
+    if (e.touches && e.touches.length) window.__TZ_TOUCH_TS = Date.now();
     if (pinch) {
       if (e.touches.length < 2) return;
       e.preventDefault();
@@ -24462,16 +24557,31 @@ window.__solve = solveCircuit;
       if (!cvEl || !d) { pinch.d = d; pinch.cx = cx; pinch.cy = cy; return; }
       var rc = cvEl.getBoundingClientRect();
       var mx = cx - rc.left, my = cy - rc.top;
+      var dx = cx - pinch.cx, dy = cy - pinch.cy;
+      // 原理图视图打开时：双指缩放/平移原理图自己的视图，而不是被遮住的主画布
+      if (typeof V7 !== 'undefined' && V7 && V7.schOpen && V7.schView) {
+        var sv = V7.schView, oldS = sv.s, tx0 = sv.tx, ty0 = sv.ty;
+        var ns2 = oldS, k2 = 1;
+        if (pinch.d > 0) { ns2 = Math.max(0.2, Math.min(2.4, oldS * (d / pinch.d))); k2 = ns2 / oldS; }
+        sv.s = ns2;
+        sv.tx = mx - ((mx - dx) - tx0) * k2;
+        sv.ty = my - ((my - dy) - ty0) * k2;
+        try { if (typeof v7SchApplyView === 'function') v7SchApplyView(); } catch (er) {}
+        pinch.d = d; pinch.cx = cx; pinch.cy = cy;
+        return;
+      }
       var ns = VIEW.scale, k = 1;
       if (pinch.d > 0) {
         ns = Math.max(VIEW_MIN, Math.min(VIEW_MAX, VIEW.scale * (d / pinch.d)));
         k = ns / VIEW.scale;
       }
       // 双指同时平移 + 连续缩放（以两指中心为锚点）
-      var dx = cx - pinch.cx, dy = cy - pinch.cy;
       VIEW.x = mx - (mx - VIEW.x) * k + dx * k;
       VIEW.y = my - (my - VIEW.y) * k + dy * k;
       VIEW.scale = ns;
+      if (typeof V7 !== 'undefined' && V7 && V7.marqueeOn) {
+        try { if (typeof v7MqDraw === 'function') v7MqDraw(); if (typeof updateZoomLabel === 'function') updateZoomLabel(); } catch (er) {}
+      }
       pinch.d = d; pinch.cx = cx; pinch.cy = cy;
       return;
     }
@@ -24508,10 +24618,20 @@ window.__solve = solveCircuit;
   // 触屏期间暂停周期性 DOM 重建（避免点按被吞），松手 220ms 后恢复
   function tzReleaseTouch() {
     clearTimeout(tzRelTimer);
-    tzRelTimer = setTimeout(function () { window.__TZ_TOUCH_ACTIVE = false; }, 220);
+    tzRelTimer = setTimeout(function () {
+      window.__TZ_TOUCH_ACTIVE = false; window.__TZ_TOUCH_TS = 0;
+      try { if (typeof window.__tzFlushPending === 'function') window.__tzFlushPending(); } catch (err) {}
+    }, 220);
+  }
+  function tzHardRelease() {
+    window.__TZ_TOUCH_ACTIVE = false; window.__TZ_TOUCH_TS = 0;
+    try { if (typeof window.__tzFlushPending === 'function') window.__tzFlushPending(); } catch (err) {}
   }
   document.addEventListener('touchend', tzReleaseTouch, { passive: true, capture: true });
   document.addEventListener('touchcancel', tzReleaseTouch, { passive: true, capture: true });
+  window.addEventListener('blur', tzHardRelease);
+  window.addEventListener('pagehide', tzHardRelease);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) tzHardRelease(); });
 
   /* PWA：离线缓存（仅 http/https，桌面壳与 file:// 不注册） */
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !window.__TAURI__) {
@@ -24535,6 +24655,58 @@ function mobCoarse() {
     (navigator.maxTouchPoints && Math.min(screen.width, screen.height) <= 900);
 }
 
+/* ── Android WebView 壳桥：导出文件写入「下载」、复制到剪贴板（浏览器无桥时返回 false 走原分支） ── */
+function tzSaveFile(name, content) {
+  try {
+    var B = window.AndroidBridge;
+    if (!B) return false;
+    var str = String(content == null ? '' : content);
+    if (str.slice(0, 5) === 'data:') {
+      var i = str.indexOf(',');
+      if (i < 0) return false;
+      var meta = str.slice(0, i), b64 = str.slice(i + 1);
+      var mime = (meta.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+      if (typeof B.saveBase64 === 'function') { B.saveBase64(String(name), b64, mime); return true; }
+      return false;
+    }
+    if (typeof B.saveText === 'function') { B.saveText(String(name), str, 'application/json'); return true; }
+  } catch (e) {}
+  return false;
+}
+function tzCopyText(text) {
+  try {
+    var B = window.AndroidBridge;
+    if (B && typeof B.copyText === 'function') { B.copyText(String(text == null ? '' : text)); return true; }
+  } catch (e) {}
+  return false;
+}
+window.tzSaveFile = tzSaveFile; window.tzCopyText = tzCopyText;
+
+/* ── 示波器触屏拖动游标读数 ── */
+(function initScopeTouch() {
+  function bind() {
+    var c2 = document.getElementById('v7ScopeCv');
+    if (!c2 || c2.dataset.tzTouch) return;
+    c2.dataset.tzTouch = '1';
+    function upd(e) {
+      var t = e.touches && e.touches[0]; if (!t) return;
+      try {
+        var r = c2.getBoundingClientRect();
+        V7R.hoverX = t.clientX - r.left;
+        V7R.dirty = true;
+      } catch (err) {}
+      if (e.cancelable) e.preventDefault();
+    }
+    function end() { try { V7R.hoverX = null; V7R.dirty = true; } catch (err) {} }
+    c2.addEventListener('touchstart', upd, { passive: false });
+    c2.addEventListener('touchmove', upd, { passive: false });
+    c2.addEventListener('touchend', end, { passive: true });
+    c2.addEventListener('touchcancel', end, { passive: true });
+  }
+  bind();
+  setTimeout(bind, 1500);   // 兜底：DOM 若稍后创建再绑一次
+})();
+
 /* ── 屏幕像素级拾取：小屏上手指点得中 ── */
 function pickTerminalMob(p) {
   var coarse = mobCoarse();
@@ -24557,10 +24729,11 @@ function pickTerminalMob(p) {
   var limit = 24;                       // 元件外部：屏幕 24px 大热区
   try {
     var comp = pickComponent(p);
-    if (comp && comp.kind !== 'term' && comp.kind !== 'bus') {
-      // 手指落在元件本体内部：要求更精准（10px 屏幕）才命中端子，其余位置留给选中 / 拖动 / 长按菜单
-      // 解决小屏下“整个元件都被端子 24px 热区吞掉、拖不动、双击误接出短线”的误触问题
-      limit = 10;
+    var ck = comp ? (typeof compKind === 'function' ? compKind(comp) : '') : '';
+    // 独立端子 / 母线 / 母线排 / 端子排本身就是密集接线点，保持 24px 大热区；普通元件本体内部收紧
+    if (comp && !(ck === 'term' || ck === 'bus' || ck === 'busbar' || ck === 'tblock')) {
+      limit = Math.max(14, Math.min(24, 8.8 * VIEW.scale + 6));
+      if (SIM.sel) limit = Math.max(limit, 18);    // 已选接线起点时放宽一点，方便点中目标端子
     }
   } catch (e) {}
   return dpx <= limit ? best : null;
@@ -24601,10 +24774,10 @@ window.__mobTapKey = mobTapKey;
 
 /* 验电笔页 / 红外测温枪：点击与按住拖动只用于瞄准测量，不触发接线 / 开关 / 选中 */
 function mobPenActive() {
-  return typeof V6_PRO !== 'undefined' && V6_PRO && V6_PRO.open && V6_PRO.tab === 'pen';
+  return mobCoarse() && typeof V6_PRO !== 'undefined' && V6_PRO && V6_PRO.open && V6_PRO.tab === 'pen';
 }
 function mobIrtActive() {
-  return typeof V5_TOOLS !== 'undefined' && V5_TOOLS.irt && V5_TOOLS.irt.open;
+  return mobCoarse() && typeof V5_TOOLS !== 'undefined' && V5_TOOLS.irt && V5_TOOLS.irt.open;
 }
 function penOrIrtDown(e, p) {
   if (mobIrtActive()) {
@@ -24614,7 +24787,7 @@ function penOrIrtDown(e, p) {
     return true;
   }
   if (mobPenActive()) {
-    SIM.hoverT = pickTerminalMob(p) || SIM.hoverT;
+    SIM.hoverT = pickTerminalMob(p);
     dragState = { mode: 'aim' };
     try { e.preventDefault(); } catch (err) {}
     return true;
@@ -24629,8 +24802,9 @@ function penOrIrtClick(e, p) {
   }
   if (mobPenActive()) {
     var tid = pickTerminalMob(p);
+    SIM.hoverT = tid;
+    V6_PRO.penTid = tid;      // 点到空白时清空，避免残留上一次带电读数
     if (tid) {
-      V6_PRO.penTid = tid; SIM.hoverT = tid;
       try {
         var v = SIM.live && SIM.solved ? Math.abs(SIM.V[tid] || 0) : 0;
         log('🖊 验电笔：' + termName(tid) + ' → ' + (SIM.live ? v.toFixed(1) + 'V' : '已断电（验电安全）'), v > 30 ? 'warn' : 'ok');
@@ -24920,7 +25094,7 @@ window.mobWithUndo = mobWithUndo;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     var act = b.dataset.mqact;
     try {
-      if (act === 'copy') { var n0 = (V7.sel || []).length; window.v7CopySelection && window.v7CopySelection(); toast(n0 ? '已复制 ' + n0 + ' 个元件' : '先框选要复制的元件'); }
+      if (act === 'copy') { if (!window.v7CopySelection || !window.v7CopySelection()) toast('先框选要复制的元件'); }
       else if (act === 'paste') { window.v7PasteClipboard && window.v7PasteClipboard(); }
       else if (act === 'dup') { window.v7DuplicateSelection && window.v7DuplicateSelection(); }
       else if (act === 'all') { window.v7SelectAll && window.v7SelectAll(); }
@@ -24929,6 +25103,80 @@ window.mobWithUndo = mobWithUndo;
       if (typeof window.v7MqDraw === 'function') window.v7MqDraw();
     } catch (err) { try { log('框选操作失败：' + err.message, 'err'); } catch (e2) {} }
   }, true);
+})();
+
+/* ── 手机端工具轨：只保留 6 个高频按钮 + 「更多」网格面板（22 个图标不再需要盲滑） ── */
+(function initMobileMoreMenu() {
+  if (!mobCoarse()) return;
+  var rail = document.getElementById('toolRail'); if (!rail) return;
+  if (rail.querySelector('.rail-btn[data-rail="more"]')) return;
+  var keep = { lib: 1, insp: 1, undo: 1, redo: 1, cut: 1, fit: 1 };
+  var rare = [];
+  rail.querySelectorAll('.rail-btn').forEach(function (b) {
+    var id = b.dataset.rail;
+    if (!id || keep[id]) return;
+    b.classList.add('m-rare');
+    rare.push(b);
+  });
+  var moreBtn = document.createElement('button');
+  moreBtn.className = 'rail-btn m-more'; moreBtn.dataset.rail = 'more'; moreBtn.dataset.tip = '更多工具';
+  moreBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>';
+  var fitB = rail.querySelector('.rail-btn[data-rail="fit"]');
+  if (fitB && fitB.nextSibling) rail.insertBefore(moreBtn, fitB.nextSibling); else rail.appendChild(moreBtn);
+  var mask = document.createElement('div'); mask.id = 'mMore';
+  mask.innerHTML = '<div class="m-more-box"><div class="m-more-head">更多工具<span style="font-size:10.5px;color:#7f93a8;font-weight:500">点一下即执行</span><button type="button" id="mMoreClose" aria-label="关闭">×</button></div><div class="m-more-grid" id="mMoreGrid"></div></div>';
+  document.body.appendChild(mask);
+  var grid = document.getElementById('mMoreGrid');
+  function build() {
+    grid.innerHTML = '';
+    rare.forEach(function (b) {
+      var tip = b.dataset.tip || b.dataset.rail || '';
+      var label = (tip.split(/[ (（\/·—]/)[0] || tip).slice(0, 8);
+      var it = document.createElement('button');
+      it.type = 'button'; it.className = 'm-more-item' + (b.classList.contains('on') ? ' on' : '');
+      it.innerHTML = (b.innerHTML || '') + '<span>' + label + '</span>';
+      it.addEventListener('click', function () { mask.classList.remove('open'); try { b.click(); } catch (e) {} });
+      grid.appendChild(it);
+    });
+  }
+  moreBtn.addEventListener('click', function () { build(); mask.classList.add('open'); });
+  mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('open'); });
+  var mc = document.getElementById('mMoreClose'); if (mc) mc.addEventListener('click', function () { mask.classList.remove('open'); });
+})();
+
+/* ── 手机端 resize / 软键盘：不因键盘或地址栏显隐重置用户视图 ── */
+(function initMobileResizeKbd() {
+  var rzTimer = null, lastFocus = 0;
+  function isInput(el) { return !!(el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+  document.addEventListener('focusin', function (e) {
+    if (!isInput(e.target)) return;
+    lastFocus = Date.now();
+    document.documentElement.classList.add('kbd-open');
+  });
+  document.addEventListener('focusout', function (e) {
+    if (!isInput(e.target)) return;
+    setTimeout(function () { if (!isInput(document.activeElement)) document.documentElement.classList.remove('kbd-open'); }, 240);
+  });
+  window.tzHandleResize = function () {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      if (!mobCoarse()) { fit(); return; }
+      if (isInput(document.activeElement)) return;                  // 软键盘弹出/收起期间不动视图
+      if (Date.now() - lastFocus < 450) return;
+      // 手机端普通 resize（地址栏、系统栏显隐等）：只重建画布缓冲，不重置用户缩放与平移
+      try {
+        var nd = Math.min(window.devicePixelRatio || 1, 2);
+        var w = cv.clientWidth, h = cv.clientHeight;
+        if (cv.width !== Math.round(w * nd) || cv.height !== Math.round(h * nd)) {
+          dpr = nd; cv.width = Math.round(w * nd); cv.height = Math.round(h * nd);
+        }
+        if (typeof updateZoomLabel === 'function') updateZoomLabel();
+      } catch (e) {}
+    }, 140);
+  };
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { try { if (mobCoarse()) fit(); } catch (e) {} }, 260);
+  });
 })();
 
 /* ── 手机端首屏：默认收起元件库 / 检查器，把画布留给接线；日志默认折叠 ── */
@@ -24958,6 +25206,7 @@ window.mobWithUndo = mobWithUndo;
   var pendingExitTimer = null;
   function closeTop() {
     try { var mc = document.getElementById('mConfirm'); if (mc && !mc.classList.contains('hidden')) { mobCloseConfirm(); return true; } } catch (e) {}
+    try { var mm = document.getElementById('mMore'); if (mm && mm.classList.contains('open')) { mm.classList.remove('open'); return true; } } catch (e) {}
     try { var mbo = document.querySelector('#menubar .mb-item.open'); if (mbo) { closeMenubar(); return true; } } catch (e) {}
     try { if (typeof CTX !== 'undefined' && CTX.open) { closeCtxMenu(); return true; } } catch (e) {}
     try { var sp = document.getElementById('scenePick'); if (sp && sp.classList.contains('open')) { sp.classList.remove('open'); return true; } } catch (e) {}
@@ -24974,7 +25223,6 @@ window.mobWithUndo = mobWithUndo;
     try { if (typeof V7 !== 'undefined' && V7.schOpen) { v7ToggleSchematic(false); return true; } } catch (e) {}
     try { if (typeof V7 !== 'undefined' && V7.marqueeOn) { v7ToggleMarquee(false); return true; } } catch (e) {}
     try { if (typeof V6 !== 'undefined' && V6.settings && V6.settings.thermal) { v6ToggleThermal(false); return true; } } catch (e) {}
-    try { if (typeof V6_LIVE !== 'undefined' && V6_LIVE && V6_LIVE.phase === 'run') { v6ExitLesson(); return true; } } catch (e) {}
     try { if (MOB.cut) { setCutMode(false); return true; } } catch (e) {}
     try { if (typeof DMM !== 'undefined' && DMM.open) { toggleDmm(false); return true; } } catch (e) {}
     try { for (var k = 0; k < 3; k++) { var key = ['clamp', 'phase', 'irt'][k]; if (V5_TOOLS[key] && V5_TOOLS[key].open) { toggleTool(key, false); return true; } } } catch (e) {}
@@ -24982,6 +25230,13 @@ window.mobWithUndo = mobWithUndo;
     try { var lbx = document.getElementById('logbox'); if (lbx && !lbx.classList.contains('collapsed')) { lbx.classList.add('collapsed'); var lt2 = document.getElementById('logToggle'); if (lt2) lt2.textContent = '▸ 日志'; return true; } } catch (e) {}
     try { if (SIM.sel) { SIM.sel = null; hint('已取消接线'); return true; } } catch (e) {}
     try { if (SIM.selComp) { SIM.selComp = null; return true; } } catch (e) {}
+    // 课程进行中放在最后：先关仪表 / 拆线 / 元件库 / 日志 / 取消选中，最后才确认是否退出课程
+    try {
+      if (typeof V6_LIVE !== 'undefined' && V6_LIVE && V6_LIVE.phase === 'run') {
+        mobShowConfirm('退出课程', '将退出当前课程并恢复进入前的现场，当前这一步的作答不会保存。确定退出？', function () { try { v6ExitLesson(); } catch (e) {} });
+        return true;
+      }
+    } catch (e) {}
     return false;
   }
   window.addEventListener('popstate', function () {
