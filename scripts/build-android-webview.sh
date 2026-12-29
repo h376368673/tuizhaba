@@ -42,6 +42,20 @@ cat > "$BUILD/res/values/tz_theme.xml" <<'XML'
 </resources>
 XML
 
+mkdir -p "$BUILD/res/values-v35"
+cat > "$BUILD/res/values-v35/tz_theme.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="TzTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/tz_bg</item>
+    <item name="android:colorBackground">@color/tz_bg</item>
+    <item name="android:statusBarColor">@color/tz_bg</item>
+    <item name="android:navigationBarColor">@color/tz_bg</item>
+    <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+  </style>
+</resources>
+XML
+
 cat > "$BUILD/AndroidManifest.xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -81,6 +95,7 @@ import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -125,7 +140,8 @@ public class MainActivity extends Activity {
     }
     webView = new WebView(this);
     webView.setBackgroundColor(Color.parseColor("#080B10"));
-    if (Build.VERSION.SDK_INT >= 19) WebView.setWebContentsDebuggingEnabled(true);
+    boolean dbg = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    if (Build.VERSION.SDK_INT >= 19 && dbg) WebView.setWebContentsDebuggingEnabled(true);
     WebSettings s = webView.getSettings();
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
@@ -163,15 +179,27 @@ public class MainActivity extends Activity {
           if (intent == null) intent = new Intent(Intent.ACTION_GET_CONTENT);
           intent.addCategory(Intent.CATEGORY_OPENABLE);
           intent.setType("*/*");
+          intent.removeExtra(Intent.EXTRA_MIME_TYPES);
           startActivityForResult(Intent.createChooser(intent, "选择文件"), REQ_FILE);
           return true;
         } catch (Exception e) {
-          filePathCallback = null;
+          if (filePathCallback != null) { filePathCallback.onReceiveValue(null); filePathCallback = null; }
           Toast.makeText(MainActivity.this, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
           return false;
         }
       }
     });
+    if (Build.VERSION.SDK_INT >= 30) {
+      // Android 15 (targetSdk 35) 强制 edge-to-edge 下 adjustResize 可能不缩窗口：用 IME inset 给 WebView 底部留出键盘高度
+      webView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+        @Override
+        public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+          int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+          v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), ime);
+          return insets;
+        }
+      });
+    }
     setContentView(webView);
     hideSystemBars();
     webView.loadUrl("file:///android_asset/index.html");
@@ -183,8 +211,14 @@ public class MainActivity extends Activity {
     if (requestCode == REQ_FILE) {
       if (filePathCallback == null) return;
       Uri[] results = null;
-      if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-        results = new Uri[] { data.getData() };
+      if (resultCode == RESULT_OK && data != null) {
+        ClipData cd = data.getClipData();
+        if (cd != null && cd.getItemCount() > 0) {
+          results = new Uri[cd.getItemCount()];
+          for (int i = 0; i < cd.getItemCount(); i++) results[i] = cd.getItemAt(i).getUri();
+        } else if (data.getData() != null) {
+          results = new Uri[] { data.getData() };
+        }
       }
       filePathCallback.onReceiveValue(results);
       filePathCallback = null;
@@ -198,9 +232,11 @@ public class MainActivity extends Activity {
       if (n.length() > 120) n = n.substring(n.length() - 120);
       return n;
     }
-    private void writeBytes(String name, byte[] bytes, String mime) {
+    private boolean writeBytes(String name, byte[] bytes, String mime) {
       String safe = safeName(name);
       String where = "";
+      boolean ok = true;
+      Uri pendingUri = null;
       try {
         if (Build.VERSION.SDK_INT >= 29) {
           ContentValues cv = new ContentValues();
@@ -209,11 +245,13 @@ public class MainActivity extends Activity {
           cv.put(MediaStore.Downloads.IS_PENDING, 1);
           Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
           if (uri == null) throw new Exception("MediaStore insert failed");
+          pendingUri = uri;
           OutputStream os = getContentResolver().openOutputStream(uri);
           os.write(bytes); os.flush(); os.close();
           cv.clear();
           cv.put(MediaStore.Downloads.IS_PENDING, 0);
           getContentResolver().update(uri, cv, null, null);
+          pendingUri = null;
           where = "下载/" + safe;
         } else {
           File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
@@ -225,19 +263,23 @@ public class MainActivity extends Activity {
           where = f.getAbsolutePath();
         }
       } catch (Exception e) {
+        ok = false;
         Log.e(TAG, "save failed", e);
-        where = "保存失败：" + e.getMessage();
+        if (pendingUri != null) { try { getContentResolver().delete(pendingUri, null, null); } catch (Exception e2) {} }
+        where = String.valueOf(e.getMessage());
       }
+      final boolean okF = ok;
       final String msg = where;
-      runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, "已导出：" + msg, Toast.LENGTH_LONG).show(); } });
+      runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, (okF ? "已导出：" : "保存失败：") + msg, Toast.LENGTH_LONG).show(); } });
+      return ok;
     }
     @JavascriptInterface
-    public void saveText(final String name, final String text, final String mime) {
-      try { writeBytes(name, (text == null ? "" : text).getBytes("UTF-8"), mime); } catch (Exception e) { Log.e(TAG, "saveText", e); }
+    public boolean saveText(final String name, final String text, final String mime) {
+      try { return writeBytes(name, (text == null ? "" : text).getBytes("UTF-8"), mime); } catch (Exception e) { Log.e(TAG, "saveText", e); return false; }
     }
     @JavascriptInterface
-    public void saveBase64(final String name, final String b64, final String mime) {
-      try { writeBytes(name, Base64.decode(b64, Base64.DEFAULT), mime); } catch (Exception e) { Log.e(TAG, "saveBase64", e); }
+    public boolean saveBase64(final String name, final String b64, final String mime) {
+      try { return writeBytes(name, Base64.decode(b64, Base64.DEFAULT), mime); } catch (Exception e) { Log.e(TAG, "saveBase64", e); return false; }
     }
     @JavascriptInterface
     public void copyText(final String text) {
@@ -283,8 +325,8 @@ public class MainActivity extends Activity {
     super.onBackPressed();
   }
 
-  @Override protected void onPause() { if (webView != null) webView.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); if (webView != null) webView.onResume(); }
+  @Override protected void onPause() { if (webView != null) { webView.onPause(); webView.pauseTimers(); } super.onPause(); }
+  @Override protected void onResume() { super.onResume(); if (webView != null) { webView.resumeTimers(); webView.onResume(); } }
 
   @Override
   protected void onDestroy() {
