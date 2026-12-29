@@ -3,7 +3,18 @@ node_modules/
 dist/
 release/
 src-tauri/target/
-src-tauri/gen/
+# Android 工程（gen/android）要入库：横屏锁定写在 AndroidManifest.xml 里
+# 只忽略它下面自动生成的中间产物
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/build/
+src-tauri/gen/android/buildSrc/.gradle/
+src-tauri/gen/android/buildSrc/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/app/src/main/jniLibs/
+src-tauri/gen/android/local.properties
+src-tauri/gen/android/.idea/
+src-tauri/gen/android/key.properties
+src-tauri/gen/schemas/
 
 # 本地旧版备份 / 草稿（不随仓库发布）
 index-scene.html
@@ -16,6 +27,7 @@ _mdi.js
 *.key
 
 # 编辑器与本机杂项
+*.apk
 .vscode/
 .idea/
 .DS_Store
