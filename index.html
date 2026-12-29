@@ -7142,6 +7142,8 @@ const SAVE_KEY = 'tuizha_save_v2';
 /* 桌面壳桥接（Tauri v2）：检测到 window.__TAURI__ 时，导出/导入走系统原生「另存为 / 打开」对话框 */
 const NATIVE_SHELL = (() => {
   try {
+    // 移动端（Android / iOS）没有 rfd 原生文件对话框，导出/导入走浏览器分支
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return null;
     if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function')
       return { kind:'tauri', invoke: window.__TAURI__.core.invoke.bind(window.__TAURI__.core) };
   } catch (e) {}
