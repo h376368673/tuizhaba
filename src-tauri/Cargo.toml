@@ -1,6 +1,6 @@
 [package]
 name = "tuizha"
-version = "6.8.0"
+version = "6.8.1"
 description = "推闸吧 · 电工接线模拟器"
 authors = ["Tuizha"]
 edition = "2021"
