@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v7.0.9">
+<meta name="app-version" content="v7.1.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -2354,7 +2354,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v7.0.9 Pro</em>
+      <em class="ver">v7.1.0 Pro</em>
     </div>
     <button id="mbToggle" type="button" title="菜单" aria-label="打开菜单">☰</button>
     <div class="scene-pick" id="scenePick">
@@ -2588,7 +2588,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.0.9</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.1.0</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -7809,6 +7809,7 @@ function doSave() {
     hint('已保存');
   } catch (err) {
     log('保存失败：' + err.message, 'err');
+    warnHint('保存失败：' + err.message);
   }
 }
 
@@ -7826,6 +7827,7 @@ function doLoad() {
     if (typeof syncButtons === 'function') syncButtons();
   } catch (err) {
     log('读取失败：' + err.message, 'err');
+    warnHint('读取失败：' + err.message);
   }
 }
 
@@ -8395,6 +8397,7 @@ $('#btnOff').addEventListener('click', () => {
 });
 
 $('#btnAuto').addEventListener('click', () => {
+  if (typeof V6_LIVE !== 'undefined' && V6_LIVE && !(typeof V6 !== 'undefined' && V6._setup)) { try { warnHint('课程进行中：请先退出课程再套用标准接线'); } catch (e) {} return; }
   if (isLiveMain()) { warnHint('⚠ 先拉闸'); return; }
   if (SCENE_ID === 'blank') { toast('空白画布没有标准接线，请切换场景或手动接线'); return; }
 
@@ -13377,7 +13380,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v7.0.9 · 桌面版';
+  if (verEl) verEl.textContent = 'v7.1.0 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -16056,7 +16059,7 @@ function showContextMenuAt(e, p) {
       { icon:'⚡', label:'串联测电流（A~ 档）', fn: () => { attachProbeFromMenu('R', wireProbeTarget(w, p)); setDmmMode('AAC'); } },
       { icon:'🧲', label:'钳形表夹住此导线', fn: () => { if (typeof clampAttachToWire === 'function') clampAttachToWire(w, p); } },
       '-',
-      ...[0.75, 1.5, 2.5, 4, 6].map(gg => ({ icon:'⌀', label:'线径改为 ' + gg + ' mm²' + ((w.gauge || GAUGE_DEFAULT) === gg ? '（当前）' : ''), fn: () => { try { if (typeof historyTickV5 === 'function') historyTickV5(); } catch (e) {} w.gauge = gg; SIM.dirty = true; invalidateDC(); log('🔧 导线 #' + w.id + ' 线径 → ' + gg + 'mm²（载流量 ' + ((GAUGES.find(x => x.s === gg) || {}).amp || '?') + 'A）', (gg < 2.5 && w.gauge < 2.5) ? 'info' : 'ok'); try { if (typeof pushUndoSnap === 'function') pushUndoSnap('改线径'); } catch (e0) {} } })),
+      ...GAUGES.slice().sort((a, b) => a.s - b.s).map(g => g.s).map(gg => ({ icon:'⌀', label:'线径改为 ' + gg + ' mm²' + ((w.gauge || GAUGE_DEFAULT) === gg ? '（当前）' : ''), fn: () => { try { if (typeof historyTickV5 === 'function') historyTickV5(); } catch (e) {} w.gauge = gg; SIM.dirty = true; invalidateDC(); log('🔧 导线 #' + w.id + ' 线径 → ' + gg + 'mm²（载流量 ' + ((GAUGES.find(x => x.s === gg) || {}).amp || '?') + 'A）', (gg < 2.5 && w.gauge < 2.5) ? 'info' : 'ok'); try { if (typeof pushUndoSnap === 'function') pushUndoSnap('改线径'); } catch (e0) {} } })),
       { icon:'🔧', label: w.loose ? '紧固端子（修复松动接线）' : '模拟接线松动（虚接打火）', fn: () => { try { if (typeof historyTickV5 === 'function') historyTickV5(); } catch (e) {} w.loose = !w.loose; SIM.dirty = true; invalidateDC(); if (typeof v5LooseChanged === 'function') v5LooseChanged(w); try { if (typeof pushUndoSnap === 'function') pushUndoSnap('接线松动'); } catch (e0) {} } },
       '-',
       { icon:'✂', label:'剪断导线 #' + w.id, danger:true, fn: () => {
@@ -17712,6 +17715,14 @@ document.addEventListener('click', e => {
   const std = V5_STD_WIRING[SCENE_ID];
   if (!std) return;                         // 原 10 个场景继续走 v4 的按钮监听
   e.stopImmediatePropagation(); e.preventDefault();
+  if (typeof V6_LIVE !== 'undefined' && V6_LIVE && !(typeof V6 !== 'undefined' && V6._setup)) { try { warnHint('课程进行中：请先退出课程再套用标准接线'); } catch (err) {} return; }
+  if (typeof mobCoarse === 'function' && mobCoarse() && !(typeof MOB !== 'undefined' && MOB.bypass) && SIM.wires.length > 0 && typeof mobShowConfirm === 'function') {
+    mobShowConfirm('套用标准接线', '将替换当前画布上的 ' + SIM.wires.length + ' 根接线，确定套用？', function () {
+      if (typeof mobWithUndo === 'function') mobWithUndo('套用标准接线', function () { try { document.getElementById('btnAuto').click(); } catch (err) {} });
+      else { try { document.getElementById('btnAuto').click(); } catch (err) {} }
+    });
+    return;
+  }
   if (isLiveMain()) { warnHint('⚠ 先拉闸'); return; }
   clearWiresOnly();
   let n = 0;
@@ -18656,7 +18667,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v7.0.9 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v7.1.0 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   let bd = document.getElementById('mbBackdrop');
   if (!bd) { bd = document.createElement('div'); bd.id = 'mbBackdrop'; document.body.appendChild(bd); }
@@ -19369,10 +19380,10 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v7.0.9 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v7.1.0 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
-    '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线 / 剪线（同两点再点一次 = 剪线），点导线选中后 Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
+    '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线（选起点 → 再点终点 = 接线，已有同两点导线时不重复接线），点导线选中后按「✂ 删除选中导线」/ Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
     '<b>框选 / 多选 / 复制粘贴</b>：拖动画框多选、Shift 加选、成组拖动（moveComp）；Ctrl+C / Ctrl+V 基于快照克隆任意元件（参数、端子、内部连线一起复制），Ctrl+D 快速复制，Delete 批量删除。<br>' +
     '<b>仿真示波器 · 事件时间线</b>：15Hz 记录总电流 / 电压 / 剩余电流与任意导线电流、温度、负载、断路器电流；状态迁移（合闸、拉闸、脱扣、炸毁、漏保跳闸、起火、导线烧毁、负载烧毁、上级熔断）自动生成现场快照，可逐帧预览或自动回放，「返回实时」恢复进入回放前的现场（回放为接线 / 参数 / 开关状态快照，热与火从该帧重新演化）。<br>' +
     '<b>问师傅 · 电路诊断</b>：确定性规则专家系统，人话解释 + 一键定位（选中并居中对应元件 / 导线）+ 去学习（跳转学院对应章节）。<br>' +
@@ -19394,7 +19405,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.0.9</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.1.0</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19579,7 +19590,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v7.0.9 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v7.1.0 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -20798,10 +20809,11 @@ function v6ValidatePack(p) {
       if (lsIds.has(l.id)) throw new Error('课程 id 重复：' + l.id); lsIds.add(l.id);
       if (!Array.isArray(l.steps)) l.steps = [];
       l.steps.forEach(st => {
-        if (!st || !st.type || !['read', 'wire', 'action', 'observe', 'quiz', 'toggle'].includes(st.type)) throw new Error('课程「' + l.title + '」含不支持的步骤类型：' + (st && st.type));
+        if (!st || !st.type || !['read', 'wire', 'action', 'observe', 'quiz'].includes(st.type)) throw new Error('课程「' + l.title + '」含不支持的步骤类型：' + (st && st.type));
         if (st.type === 'wire' && (!T[st.a] || !T[st.b])) { /* 软校验：端子可能来自不同场景，运行时再查 */ }
       });
       if (l.judge && Array.isArray(l.judge.rules)) l.judge.rules.forEach(r => { if (!r || !r.type) throw new Error('课程「' + l.title + '」的判分规则缺少 type'); });
+      if ((!Array.isArray(l.steps) || !l.steps.length) && !(l.judge && Array.isArray(l.judge.rules) && l.judge.rules.length)) throw new Error('课程「' + l.title + '」既没有步骤也没有评分规则，无法完成');
       n++;
     });
   });
@@ -21005,6 +21017,7 @@ function v6StepPass(st) {
 function v6LessonTick() {
   const s = V6_LIVE; if (!s || s.phase !== 'run' || s.mode !== 'steps') return;
   const st = v6CurrentStep(); if (!st) return;
+  if (SIM.live) s.sawLive = true;
   if (st.type === 'action' && st.do === 'pullOff') {
     if (SIM.live) { s.sawLive = true; if (!s.liveAt) s.liveAt = performance.now(); }
     if (SIM.live && s.liveAt && st.limitMs && performance.now() - s.liveAt > st.limitMs) {
@@ -21371,7 +21384,7 @@ const V6_BUILTIN_PACK = {
         { type: 'quiz', q: '厨房插座回路为什么要装漏电保护器？', options: ['为了省电', '厨房潮湿、电器多，漏电风险高，30mA 漏保能保命', '为了提高电压', '其实不需要'], answer: 1, explain: '潮湿环境下人体电阻下降，30mA·0.1s 漏保是防止人身触电的关键保护。' },
       ] },
       { id: 'l4-3', title: '回路划分、压降与能耗', desc: '会分回路，会看压降，会算电费 — 专业电工的算账能力。', xp: 35, minutes: 4, setup: { scene: 'kitchen', standard: true }, steps: [
-        { type: 'read', title: '家装回路怎么分', html: '<b>照明</b> 1–2 路（1.5mm²，C10）；<b>普通插座</b> 按区域 2–3 路（2.5mm²，C16 + 漏保）；<b>空调</b> 每台专线（2.5–4mm²，C16/C20）；<b>厨房大功率</b> 专线（4–6mm²）；<b>卫生间</b> 专线 + 漏保。<br><b>压降</b>：线路越长、电流越大、线越细，末端电压越低；规范要求线路末端压降不宜超过 5%（约 11V）。可用菜单「视图 → 导线清单 / 专业校验分析」查看当前压降与负载率。' },
+        { type: 'read', title: '家装回路怎么分', html: '<b>照明</b> 1–2 路（1.5mm²，C10）；<b>普通插座</b> 按区域 2–3 路（2.5mm²，C16 + 漏保）；<b>空调</b> 每台专线（2.5–4mm²，C16/C20）；<b>厨房大功率</b> 专线（4–6mm²）；<b>卫生间</b> 专线 + 漏保。<br><b>压降</b>：线路越长、电流越大、线越细，末端电压越低；规范要求线路末端压降不宜超过 5%（约 11V）。可用菜单「工具 → 导线清单…」「工具 → 专业校验分析…」查看当前压降与负载率。' },
         { type: 'quiz', q: '某回路导线较长、末端灯明显变暗，用万用表量得末端只有 185V，最可能的原因是？', options: ['频率不对', '线路压降过大（线太细或太长 / 接头松动）', '漏保动作了', '电表坏了'], answer: 1, explain: '220V − 185V = 35V 压降远超 5%，应加大线径、缩短线路或检查接头。' },
         { type: 'quiz', q: '一台 1000W 的电器每天用 2 小时，按 0.6 元/度计算，一个月（30 天）电费约多少？', options: ['约 3.6 元', '约 18 元', '约 36 元', '约 360 元'], answer: 2, explain: '1kW × 2h × 30 = 60kWh（度）× 0.6 元 = <b>36 元</b>。' },
       ] },
@@ -21436,7 +21449,7 @@ const V6_BUILTIN_PACK = {
         { type: 'read', title: '漏保跳闸意味着什么', html: '有人把一根导线从插座火线端 <b>SOCK_L</b> 直接接到了保护地 <b>PSU_PE</b> 上 — 火线电流经 PE 直接入地，火线流出电流 ≠ 零线回流电流，剩余电流远大于 30mA。<br>结果：一推闸，<span class="bad">漏电保护器立刻跳闸</span>！' },
         { type: 'action', do: 'pushOn', title: '推闸复现故障', text: '推闸试试 — 观察漏保会不会跳闸。', waitText: '等待推闸…' },
         { type: 'observe', title: '观察：漏保跳闸', text: '漏电保护器已动作、回路断电。', check: [{ type: 'rcd', expect: true }, { type: 'live', expect: false }], waitText: '等待漏电保护器跳闸…' },
-        { type: 'action', do: 'removeWire', a: 'SOCK_L', b: 'PSU_PE', title: '找出并拆除错误导线', text: '罪魁祸首是 <b>SOCK_L ↔ PSU_PE</b> 这根错误连线。<b>① 先点底栏【拉 闸】断电</b>（漏保跳闸 ≠ 总闸已分）；<b>② 拆线模式已自动开启</b>，直接点画布上那根橙色错误连线即可拆除。若想用右键：先按 Esc（或再点【✂ 拆线】）退出拆线模式，再右键导线 →「剪断导线」；也可在「视图 → 导线清单」里删除。', waitText: '等待拉闸后拆除 SOCK_L ↔ PSU_PE 的错误导线…', hint: '先点底栏【拉 闸】断电，再点橙色错误连线；拆线模式已自动开启，不用再点【拆线】。' },
+        { type: 'action', do: 'removeWire', a: 'SOCK_L', b: 'PSU_PE', title: '找出并拆除错误导线', text: '罪魁祸首是 <b>SOCK_L ↔ PSU_PE</b> 这根错误连线。<b>① 先点底栏【拉 闸】断电</b>（漏保跳闸 ≠ 总闸已分）；<b>② 拆线模式已自动开启</b>，直接点画布上红色虚线与光圈标出的那根黄绿双色（PE）错误连线即可拆除。若想用右键：先按 Esc（或再点【✂ 拆线】）退出拆线模式，再右键导线 →「剪断导线」；也可在「工具 → 导线清单…」里删除。', waitText: '等待拉闸后拆除 SOCK_L ↔ PSU_PE 的错误导线…', hint: '先点底栏【拉 闸】断电，再点红色光圈标出的那根黄绿双色（PE）错误连线；拆线模式已自动开启，不用再点【拆线】。' },
         { type: 'action', do: 'pushOn', title: '复位漏保并重新推闸', text: '先按漏保面板上的 <b>R 复位按钮</b>（或菜单「工具 → 专业仪表箱 → ⏱ 漏保 → 复位 R」）让漏保复位，再点底栏【推 闸】；这次应该不再跳闸。', waitText: '等待推闸…' },
         { type: 'observe', title: '验证修复：恢复正常', text: '漏保不再跳闸，插座 SOCK 正常带电运行。', check: [{ type: 'live' }, { type: 'rcd', expect: false }, { type: 'loadOn', id: 'SOCK', minV: 150 }], waitText: '等待插座恢复正常运行…（若仍不通过：先点【拉 闸】→ 按漏保面板 R 复位 → 再推闸）' },
         { type: 'quiz', q: '漏保一送电就跳闸，最可能的原因是？', options: ['灯泡功率太小', '回路存在漏电：火线 / 零线碰 PE、PE 与 N 混接、设备受潮或绝缘损坏', '电压太高到 380V', '开关装反了'], answer: 1, explain: '先断开各分支逐个排查：拔掉所有负载仍跳 → 查线路；拔出某台设备后不跳 → 该设备漏电。' },
@@ -21813,6 +21826,7 @@ function v6AutoSaveNow() {
   } catch (e) { return false; }
 }
 function v6RestoreAutosaveGuarded(onDone) {
+  if (typeof V6_LIVE !== 'undefined' && V6_LIVE && !(typeof V6 !== 'undefined' && V6._setup)) { try { warnHint('课程进行中：请先退出课程再读取存档/导入'); } catch (e) {} return; }
   const a = v6LoadJSON(V6_KEYS.auto, null);
   if (!a || !a.json) { toast('没有可恢复的自动保存'); return; }
   const run = function () { if (v6RestoreAutosave(false)) { if (typeof onDone === 'function') onDone(); } };
@@ -21983,7 +21997,7 @@ function v6RenderAnalysis() {
    v6.0 · 专业工具箱：专业仪表箱（插座/验电/绝缘/漏保/接地）+ 热成像 + 小地图
    + 校验分析 / BOM / 检验报告 / 自动系统图 + 菜单与工具轨扩展 + 初始化
    ========================================================================== */
-var V6_PRO = { open: false, x: null, y: null, tab: 'socket', sockId: null, penTid: null, earth: null, ins: null, rcdMsg: '' };
+var V6_PRO = { open: false, x: null, y: null, tab: 'socket', sockId: null, penTid: null, earth: null, ins: null, insVolt: 500, rcdMsg: '' };
 const V6_PTABS = [['socket', '🔌 插座'], ['pen', '🖊 验电笔'], ['insul', 'Ω 绝缘'], ['rcd', '⏱ 漏保'], ['earth', '⏚ 接地']];
 
 /* ── 各仪表检测算法 ── */
@@ -22089,10 +22103,11 @@ function v6ProBodyHtml(tab) {
     const defB = T['PSU_PE'] ? 'PSU_PE' : (tids.find(t => /PE$/.test(t)) || tids[tids.length - 1] || '');
     let defA = tids.find(t => /LAMP_L$|_L$|LED1_L$|^L1_L$/.test(t) && t !== defB); if (!defA) defA = tids.find(t => t !== defB) || '';
     const opt = sel => tids.map(t => '<option value="' + v6Esc(t) + '"' + (t === sel ? ' selected' : '') + '>' + v6Esc(v6TermLabel(t)) + '</option>').join('');
-    return '<div class="v6-lcd off" id="v6ProInsLcd"><div class="lcd-top"><span>INSULATION 500V</span><span>MΩ</span></div><div class="lcd-big">----<small>MΩ</small></div></div>' +
+    const iv = (V6_PRO.insVolt || 500) === 1000 ? 1000 : 500;
+    return '<div class="v6-lcd off" id="v6ProInsLcd"><div class="lcd-top"><span>INSULATION ' + iv + 'V</span><span>MΩ</span></div><div class="lcd-big">----<small>MΩ</small></div></div>' +
       '<div class="v6-prow"><label>L 表笔</label><select class="v6-select" id="v6ProInsA" style="flex:1;min-width:0">' + opt(defA) + '</select></div>' +
       '<div class="v6-prow"><label>E 表笔</label><select class="v6-select" id="v6ProInsB" style="flex:1;min-width:0">' + opt(defB) + '</select></div>' +
-      '<div class="v6-prow"><label>测试电压</label><select class="v6-select" id="v6ProInsVoltSel"><option value="500">500 V</option><option value="1000">1000 V</option></select>' +
+      '<div class="v6-prow"><label>测试电压</label><select class="v6-select" id="v6ProInsVoltSel"><option value="500"' + (iv === 500 ? ' selected' : '') + '>500 V</option><option value="1000"' + (iv === 1000 ? ' selected' : '') + '>1000 V</option></select>' +
       '<button class="v6-btn pri" data-v6pro="insTest" style="margin-left:auto">⚡ 摇表测试</button></div>' +
       '<div class="v6-verdict" id="v6ProInsVerdict"><div class="vd-t">绝缘判定</div><div class="vd-v">待测量</div></div>' +
       '<div class="v6-pnote">绝缘电阻表（摇表）：<b>必须先拉闸断电</b>！带电测绝缘属于严重违章。合格参考：低压线路 ≥ 0.5 MΩ。导线过热碳化 / 烧毁 / 松动后绝缘会明显下降。</div>';
@@ -22123,10 +22138,10 @@ function v6ProSelectTab(tab) {
   V6_PRO.tab = tab;
   document.querySelectorAll('#v6ProPanel .v6-ptab').forEach(b => b.classList.toggle('active', b.dataset.v6pt === tab));
   const body = document.getElementById('v6ProBody'); if (!body) return;
+  V6_PRO.insVolt = V6_PRO.insVolt || 500;
   body.innerHTML = v6ProBodyHtml(tab);
   const sel = document.getElementById('v6ProInsVoltSel');
-  if (sel) sel.addEventListener('change', () => { V6_PRO.insVolt = Number(sel.value) || 500; const lc = document.getElementById('v6ProInsLcd'); if (lc) lc.querySelector('.lcd-top span').textContent = 'INSULATION ' + V6_PRO.insVolt + 'V'; });
-  V6_PRO.insVolt = V6_PRO.insVolt || 500;
+  if (sel) { sel.value = String(V6_PRO.insVolt || 500); sel.addEventListener('change', () => { V6_PRO.insVolt = Number(sel.value) || 500; const lc = document.getElementById('v6ProInsLcd'); if (lc) lc.querySelector('.lcd-top span').textContent = 'INSULATION ' + V6_PRO.insVolt + 'V'; }); }
   v6ProUpdate();
 }
 function v6ProUpdate() {
@@ -22221,6 +22236,7 @@ function v6ToggleProPanel(force) {
 
 /* ── 专业仪表箱 DOM ── */
 function ensureV6ProDom() {
+  V6_PRO.insVolt = V6_PRO.insVolt || 500;
   if (document.getElementById('v6ProPanel')) return;
   const stage = document.getElementById('stage');
   const wrap = document.createElement('div');
@@ -23060,7 +23076,7 @@ function v7EnsureSchDom() {
         '<button class="v6-btn sm" data-v7sch="autonum">自动编号</button>' +
         '<button class="v6-btn sm" data-v7sch="png">⬇ 导出 PNG</button>' +
         '<button class="v6-btn sm dan" data-v7sch="del" id="v7SchDelBtn">✂ 删除选中导线</button>' +
-        '<span class="v7-sch-tip" id="v7SchTip">点接线柱：选起点 → 再点终点 = 接线 / 再点一次 = 剪线 · 点导线选中，Delete 删除 · 滚轮缩放，拖空白平移</span>' +
+        '<span class="v7-sch-tip" id="v7SchTip">点接线柱：选起点 → 再点终点 = 接线（已有同两点导线时不重复接线） · 点导线选中后按「✂ 删除选中导线」/Delete 删除 · 滚轮缩放，拖空白平移</span>' +
       '</div>' +
     '</div>';
   stage.insertBefore(wrap.firstElementChild, hintEl);
@@ -23324,7 +23340,7 @@ function v7RenderSchematic() {
   V7.schSig = v7SchematicSig();
   v7SchApplyView();
   const tip = document.getElementById('v7SchTip');
-  if (tip) tip.textContent = pending ? ('已选起点 ' + (typeof termName === 'function' ? termName(pending) : pending) + ' — 请点击目标接线柱（再点它自己取消）') : ((typeof mobCoarse === 'function' && mobCoarse()) ? '点接线柱：选起点 → 再点终点 = 接线 / 再点一次 = 剪线 · 点导线后按「✂ 删除选中导线」 · ＋/－ 缩放，拖空白平移' : '点接线柱：选起点 → 再点终点 = 接线 / 再点一次 = 剪线 · 点导线选中，Delete 删除 · 滚轮缩放，拖空白平移');
+  if (tip) tip.textContent = pending ? ('已选起点 ' + (typeof termName === 'function' ? termName(pending) : pending) + ' — 请点击目标接线柱（再点它自己取消）') : ((typeof mobCoarse === 'function' && mobCoarse()) ? '点接线柱：选起点 → 再点终点 = 接线（已有同两点导线时不重复接线） · 点导线后按「✂ 删除选中导线」 · ＋/－ 缩放，拖空白平移' : '点接线柱：选起点 → 再点终点 = 接线（已有同两点导线时不重复接线） · 点导线选中，Delete 删除 · 滚轮缩放，拖空白平移');
   const tb = document.getElementById('v7SchTagsBtn'); if (tb) tb.textContent = '线号：' + (V7.schTags !== false ? '开' : '关');
   const db = document.getElementById('v7SchDelBtn');
   if (db) { const on = V7.schSelWire != null; db.style.opacity = on ? '1' : '.5'; db.textContent = on ? '✂ 删除选中导线 #' + V7.schSelWire : '✂ 删除选中导线'; }
@@ -23345,7 +23361,7 @@ function v7SchPinClick(tid) {
   }
   if (!SIM.sel) {
     SIM.sel = tid; SIM.selComp = null; playSwitch && playSwitch();
-    hint('接线起点：' + termName(tid) + ' — 再点目标端子（同两点再点一次 = 剪线）');
+    hint('接线起点：' + termName(tid) + ' — 再点目标端子完成接线（已有同两点导线时不重复接线；拆线请点导线后按「✂ 删除选中导线」/Delete）');
     v7RenderSchematic(); return;
   }
   if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线'); v7RenderSchematic(); return; }
@@ -23392,7 +23408,7 @@ function v7ToggleSchematic(force) {
     if (V7.marqueeOn) v7ToggleMarquee(false);
     try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
     v7SchFit(); v7RenderSchematic();
-    hint((typeof mobCoarse === 'function' && mobCoarse()) ? '原理图视图：点接线柱接线 / 再点一次剪线 · 点导线选中后按上方「✂ 删除选中导线」· 双指或 ＋/－ 缩放，拖空白平移' : '原理图视图：可直接在图上点接线柱接线 / 剪线；滚轮缩放，拖动空白平移');
+    hint((typeof mobCoarse === 'function' && mobCoarse()) ? '原理图视图：点接线柱选起点 → 再点终点接线（已有同两点导线时不重复接线） · 点导线选中后按上方「✂ 删除选中导线」· 双指或 ＋/－ 缩放，拖空白平移' : '原理图视图：可直接在图上点接线柱接线（已有同两点导线时不重复接线）；点导线选中后点「✂ 删除选中导线」或按 Delete 删除；滚轮缩放，拖动空白平移');
   } else {
     V7.schSelWire = null;
   }
@@ -24149,7 +24165,7 @@ function v7Diag() {
       const st = SIM.brk[id], B = BREAKERS[id]; if (!st || !B || st.destroyed) continue;
       if (st.tripped) add('warn', '⭕', (compName(B) || B.name || id) + ' 已脱扣（跳闸）', '说明该回路发生了过载或短路。先排查：负载总电流是否超过 ' + (B.rating || '?') + 'A？导线线径够不够？排除故障后合闸复位。', { focus: { kind: 'comp', id } });
     }
-    if (SIM.rcd.tripped) add('warn', '⏱', '漏电保护器已跳闸（剩余电流 ' + ((SIM.residual || 0) * 1000).toFixed(0) + 'mA）', 'L 与 N 电流不相等：可能有火线碰 PE、PE-N 混接、设备漏电或受潮。用「视图 → 导线清单」检查可疑的 PE 连线，排除后按漏保上的 R 按钮复位。', { focus: { kind: 'comp', id: 'RCD' } });
+    if (SIM.rcd.tripped) add('warn', '⏱', '漏电保护器已跳闸（剩余电流 ' + ((SIM.residual || 0) * 1000).toFixed(0) + 'mA）', 'L 与 N 电流不相等：可能有火线碰 PE、PE-N 混接、设备漏电或受潮。用「工具 → 导线清单…」检查可疑的 PE 连线，排除后按漏保上的 R 按钮复位。', { focus: { kind: 'comp', id: 'RCD' } });
     for (const id in FUSES) if (SIM.fuse[id] && SIM.fuse[id].blown) add('warn', '🧯', compName(FUSES[id]) + ' 已熔断', '该支路过流或短路。排查负载后更换熔芯（双击熔断器 → 运行状态 → 更换熔芯）。', { focus: { kind: 'comp', id } });
     // 2) 导线问题
     for (const w of SIM.wires) {
@@ -24478,17 +24494,21 @@ function v7StAutoRules() {
     // 只为“模板里正在运行的负载”生成工作规则（模板未接线的负载不应强迫考生接）
     if (v6LoadOn(l.id, 15, 1e-4)) { rules.push({ type: 'loadOn', id: l.id, weight: 1, critical: false, label: (l.name || l.id) + ' 正常工作' }); ln++; }
   }
-  let wn = 0;
+  let wn = 0, bbN = 0;
   for (const w of SIM.wires) {
     if (!T[w.a] || !T[w.b]) continue;
+    if (String(w.a).indexOf('BB') === 0 || String(w.b).indexOf('BB') === 0) { bbN++; continue; }
     rules.push({ type: 'path', a: w.a, b: w.b, weight: 1, critical: false, label: '接通 ' + v7ShortTerm(w.a) + ' ↔ ' + v7ShortTerm(w.b) });
     wn++;
   }
   V7_ST.rules = rules; V7_ST.outJson = '';
   if (!V7_ST.title) { const sc = (SCENES[SCENE_ID] || {}).name || SCENE_ID; V7_ST.title = sc + ' · 实操考核'; }
   if (!V7_ST.desc) V7_ST.desc = '按标准工艺完成全部接线：注意线径选择与 PE 保护接地；接完后推闸送电并点击【检查接线】。';
-  toast('已生成 ' + rules.length + ' 条规则（运行负载 ' + ln + ' 项 / 接线 ' + wn + ' 条）');
-  if (!ln && LOADS.length) V7_ST.lastMsg = '提示：当前画布没有正在运行的负载（先推闸让负载工作），所以未自动加入「负载工作」规则 — 可手动添加 loadOn 规则。';
+  toast('已生成 ' + rules.length + ' 条规则（运行负载 ' + ln + ' 项 / 接线 ' + wn + ' 条' + (bbN > 0 ? ' · 已跳过自动母线排临时连接 ' + bbN + ' 条' : '') + '）');
+  let stMsg = '';
+  if (!ln && LOADS.length) stMsg += '提示：当前画布没有正在运行的负载（先推闸让负载工作），所以未自动加入「负载工作」规则 — 可手动添加 loadOn 规则。';
+  if (bbN > 0) stMsg += (stMsg ? ' ' : '') + '已跳过 ' + bbN + ' 条自动母线排（BB*）临时连接，未生成 path 规则。';
+  if (stMsg) V7_ST.lastMsg = stMsg;
 }
 function v7StRulePassForPreview(r) {
   try {
@@ -24675,7 +24695,7 @@ function v7KeyDown(e) {
     }
     if (k === 'v' && V7.clip && V7.clip.ids && V7.clip.ids.length) { e.preventDefault(); e.stopImmediatePropagation(); v7PasteClipboard(); return; }
     if (k === 'd' && (V7.sel.length || SIM.selComp)) { e.preventDefault(); e.stopImmediatePropagation(); v7DuplicateSelection(); return; }
-    if (k === 'a' && V7.marqueeOn) { e.preventDefault(); e.stopImmediatePropagation(); v7SelectAll(); return; }
+    if (k === 'a') { e.preventDefault(); e.stopImmediatePropagation(); if (typeof v7SelectAll === 'function') v7SelectAll(); return; }
     return;
   }
   if ((e.key === 'Delete' || e.key === 'Backspace') && (V7.sel.length || (V7.schOpen && V7.schSelWire != null))) {
@@ -25006,7 +25026,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v7.0.9 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v7.1.0 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
@@ -25516,16 +25536,33 @@ function handleCutClick(e, p) {
     try { log('⚠ 带电拆线被拦下', 'err'); } catch (err) {}
     return true;
   }
-  var w = null;
-  // 1) 点到接线柱（屏幕 22px 内最近、且上面有导线）：拆掉该端子上最新接的一根线（再点继续拆下一根）
-  var tid = pickTerminalMob(p);
-  if (tid && T[tid]) {
-    var dt = Math.hypot(T[tid].x - p.x, T[tid].y - p.y) * VIEW.scale;
-    var ws = SIM.wires.filter(function (x) { return x.a === tid || x.b === tid; });
-    if (ws.length && dt <= 22) w = ws[ws.length - 1];
+  function wireNearestPx(w0) {
+    var a = T[w0.a], b = T[w0.b];
+    if (!a || !b) return Infinity;
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + Math.min(46, Math.abs(b.x - a.x) * 0.16 + 10);
+    var bd = Infinity;
+    for (var s = 0; s <= 28; s++) {
+      var q = qbez(a, { x: mx, y: my }, b, s / 28);
+      var d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d < bd) bd = d;
+    }
+    return bd * VIEW.scale;
   }
-  // 2) 否则找点到的那根导线（屏幕 28px 内最近的一根）
-  if (!w) w = pickWireMob(p, mobCoarse() ? 28 : 14);
+  var w = null;
+  // 1) 接线柱候选（屏幕 22px 内最近、且上面有导线）：拆该端子上最新接的一根线
+  var tid = pickTerminalMob(p);
+  var wTerm = null, dt = Infinity;
+  if (tid && T[tid]) {
+    dt = Math.hypot(T[tid].x - p.x, T[tid].y - p.y) * VIEW.scale;
+    var ws = SIM.wires.filter(function (x) { return x.a === tid || x.b === tid; });
+    if (ws.length && dt <= 22) wTerm = ws[ws.length - 1];
+  }
+  // 2) 导线候选（屏幕 28/14px 内最近的一根）
+  var wWire = pickWireMob(p, mobCoarse() ? 28 : 14);
+  var dw = wWire ? wireNearestPx(wWire) : Infinity;
+  // 3) 按屏幕距离决定：点端子中心优先拆端子上导线；点曲线 / 光圈中心拆该导线
+  if (wTerm && (!wWire || dt <= dw)) w = wTerm;
+  else if (wWire) w = wWire;
   if (!w && tid && !SIM.wires.some(function (x) { return x.a === tid || x.b === tid; })) {
     warnHint('该接线柱上没有可拆的导线');
     return true;
@@ -25730,6 +25767,7 @@ function mobConfirmIfNeeded(title, text, cb) {
 }
 /* 切换场景 / 新建空白保护：有接线时手机端先确认，并落撤销快照 */
 function mobGuardSwitch(name, fn) {
+  if (typeof V6_LIVE !== 'undefined' && V6_LIVE && !(typeof V6 !== 'undefined' && V6._setup)) { try { warnHint('课程进行中：请先退出课程再切换场景'); } catch (e) {} return; }
   function run() { mobWithUndo('切换场景', fn); }
   if (!mobCoarse() || MOB.bypass || !SIM.wires.length) return run();
   mobShowConfirm('切换场景', '切换到「' + name + '」会清空当前 ' + SIM.wires.length + ' 根接线，确定切换？', run);
@@ -25772,7 +25810,7 @@ window.mobWithUndo = mobWithUndo;
     var sItem = t.closest('#sceneMenu .scene-item');
     if (sItem && SIM.wires.length > 0) {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      var nm = sItem.textContent.trim();
+      var nm = (typeof SCENES !== 'undefined' && SCENES[sItem.dataset.scene] && SCENES[sItem.dataset.scene].name) || sItem.dataset.scene || sItem.textContent.trim();
       mobShowConfirm('切换场景', '切换到「' + nm + '」会清空当前 ' + SIM.wires.length + ' 根接线，确定切换？', function () { mobWithUndo('切换场景', function () { sItem.click(); }); });
       return;
     }
@@ -25969,7 +26007,7 @@ window.mobWithUndo = mobWithUndo;
   try {
     V5_HELP.ops =
       '<h3>🧭 基本流程（触屏）</h3>' +
-      '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，选中元件后点画布空位放下（元件库会自动让出画布）。<br>' +
+      '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，点一下元件列表里的项目即落到画布空位（可连续点击添加，无需拖拽）。<br>' +
       '<b>2. 接线</b> — 先点底部「✏ 接线」进入接线模式：再点第一个接线柱、点第二个接线柱完成接线（选中端子会高亮并显示预览线）。普通模式（未进入接线/拆线）点击元件或接线柱只用于选中/拖动/操作元件，不会误触发连线；接线模式只能接线，不会拨动开关或操作元件；再点一次「✏ 接线」按钮或按返回键 / Esc 退出。同两个端子已有导线时不会自动拆线。<br>' +
       '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；再点一次「✂ 拆线」按钮或按返回键 / Esc 退出。拆错了点底部「↶」撤销。<br>' +
       '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸时会自动退出接线/拆线模式；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
