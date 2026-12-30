@@ -6673,6 +6673,11 @@ cv.addEventListener('contextmenu', e => {
   if (DD.open) return;
   if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) return;   // 接线/拆线模式下长按/右键不弹菜单
   const p = toWorld(e);
+  // 手机端长按接线柱不弹右键菜单，避免接线过程中被弹窗打断（桌面端右键功能保持不变）
+  if (typeof mobCoarse === 'function' && mobCoarse() && pickTerminal(p)) {
+    hint('点按接线柱即可接线 · 拆线请用底部「✂ 拆线」模式');
+    return;
+  }
   showContextMenuAt(e, p);
 });
 
@@ -7416,6 +7421,8 @@ function closePropPanel() { closeDeviceDialog(); }
 cv.addEventListener('dblclick', e => {
   if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) return;   // 接线/拆线模式下不打开设备设置，防止干扰
   const p = toWorld(e);
+  // 双击落在接线柱或导线上时不弹设备设置（接线时连点触点不会被大弹窗打断）；只有双击元件本体才打开设置
+  if (pickTerminal(p) || pickWire(p)) return;
   const comp = pickComponent(p);
   if (comp) { SIM.selComp = comp; openDeviceDialog(comp); }
 });
