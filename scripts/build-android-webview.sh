@@ -17,9 +17,11 @@ for c in javac d8 aapt2 apksigner keytool zip unzip; do
 done
 
 VER="$(grep -o '"version": *"[^"]*"' "$ROOT/package.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')"
-# versionCode 由版本号推导：6.8.0 -> 60800，随版本号单调递增
+# versionCode 由版本号推导：6.8.0 -> 680000，随版本号单调递增
+# 注意：早期用日期做过 versionCode（261230 = 26年12月30日），这里必须保持比它大，否则无法覆盖安装旧包
 IFS=. read -r VMAJ VMIN VPAT <<< "$VER"
-VC=$((10#$VMAJ * 10000 + 10#$VMIN * 100 + 10#$VPAT))
+VC=$((10#$VMAJ * 100000 + 10#$VMIN * 10000 + 10#$VPAT * 100))
+if [ "$VC" -le 261230 ]; then VC=261231; fi
 BUILD="${TMPDIR:-/tmp}/tuizha-webview-apk"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/src/com/tuizha/simulator" "$BUILD/assets" "$BUILD/classes" "$BUILD/dex" "$BUILD/res/values"
