@@ -17,7 +17,9 @@ for c in javac d8 aapt2 apksigner keytool zip unzip; do
 done
 
 VER="$(grep -o '"version": *"[^"]*"' "$ROOT/package.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')"
-VC="$(date +%y%m%d)"
+# versionCode 由版本号推导：6.8.0 -> 60800，随版本号单调递增
+IFS=. read -r VMAJ VMIN VPAT <<< "$VER"
+VC=$((10#$VMAJ * 10000 + 10#$VMIN * 100 + 10#$VPAT))
 BUILD="${TMPDIR:-/tmp}/tuizha-webview-apk"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/src/com/tuizha/simulator" "$BUILD/assets" "$BUILD/classes" "$BUILD/dex" "$BUILD/res/values"
