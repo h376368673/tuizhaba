@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v6.8.1">
+<meta name="app-version" content="v6.8.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -2135,7 +2135,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v6.8.1 Pro</em>
+      <em class="ver">v6.8.2 Pro</em>
     </div>
     <div class="scene-pick" id="scenePick">
       <button class="scene-trigger" id="sceneTrigger" title="切换场景（数字键 1-9 / 0）">
@@ -2363,7 +2363,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v6.8.1</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v6.8.2</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -2383,7 +2383,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
       </div>
     </div>
 
-    <div id="hint">先接线 &nbsp;→&nbsp; 再推闸</div>
+    <div id="hint">点「✏ 接线」进入接线模式 &nbsp;→&nbsp; 接线后再推闸</div>
     <div id="logbox"><button id="logToggle" type="button" title="折叠 / 展开操作日志">▾ 日志</button></div>
     <div id="statBox"></div>
 
@@ -6468,7 +6468,6 @@ cv.addEventListener('mousedown', e => {
     dragState = { mode:'pan', sx0:sx, sy0:sy, vx0:VIEW.x, vy0:VIEW.y, moved:false };
     return;
   }
-  if (pickTerminal(p)) return;                 // 点在端子上 → 走 click 接线逻辑
   const comp = pickComponent(p);
   if (comp) {
     if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) {
@@ -6628,57 +6627,11 @@ cv.addEventListener('click', e => {
     return;
   }
 
-  const tid = pickTerminal(p);
-  if (!tid) {
-    // 点空白 / 点元件本体：切换选中高亮（双击打开设备设置）
-    const comp = pickComponent(p);
-    if (comp) { SIM.selComp = comp; SIM.sel = null; }
-    else { SIM.selComp = null; SIM.sel = null; }
-    return;
-  }
-
-  // 带电作业拦截
-  if (isLiveMain()) {
-    warnHint('⚠ 主闸还没拉下 — 带电接线会炸');
-    SIM.violation = 1;
-    spawnSparks(T[tid].x, T[tid].y, 12, 180);
-    playArc();
-    log('⚠ 试图带电接线，已被拦下（真实环境会要命）', 'err');
-    SIM.sel = null;
-    return;
-  }
-
-  if (!SIM.sel) {
-    SIM.sel = tid; SIM.selComp = null;
-    playSwitch();
-    hint('接线起点：' + termName(tid) + ' — 再点目标端子（同两点再点一次 / 右键 = 取消）');
-    return;
-  }
-  if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线'); return; }
-
-  // 已存在导线：不再用接线点击顺手剪线（剪线统一走「拆线」模式，避免接线时误拆）
-  const exist = SIM.wires.find(w =>
-    (w.a === SIM.sel && w.b === tid) || (w.a === tid && w.b === SIM.sel));
-  if (exist) {
-    hint('这两点之间已有导线 #' + exist.id + ' — 如需拆除请点底部「✂ 拆线」模式');
-    SIM.sel = null;
-    return;
-  }
-  // 电压域校验：220V 和 12V 不能接在一起
-  if (!domCompatible(SIM.sel, tid)) {
-    warnHint('⛔ 电压域不同：' + DOMAINS[domOf(SIM.sel)].name + ' 不能接到 ' + DOMAINS[domOf(tid)].name);
-    log('⛔ 拒绝接线：' + shortName(SIM.sel) + '（' + DOMAINS[domOf(SIM.sel)].name + '）→ ' +
-        shortName(tid) + '（' + DOMAINS[domOf(tid)].name + '）', 'err');
-    SIM.sel = null;
-    return;
-  }
-  const nid = addWire(SIM.sel, tid);
-  log('＋ 接线 #' + nid + ' ' + shortName(SIM.sel) + ' — ' + shortName(tid) + ' · ' + SIM.gauge + 'mm²', 'info');
-  hint('已接线：' + shortName(SIM.sel) + ' — ' + shortName(tid));
-  SIM.sel = null;
-  SIM.dirty = true; invalidateDC();
-  playSwitch();
-  refreshDialogAfterAction();
+  // 非接线模式：点击接线柱 / 触点只当作点击所属元件（选中它 / 拨开关），绝不触发连线。
+  // 接线统一先点底部「✏ 接线」进入接线模式；这样按住元件边缘的接线柱也能直接拖动元件。
+  const comp = pickComponent(p);
+  if (comp) { SIM.selComp = comp; SIM.sel = null; }
+  else { SIM.selComp = null; SIM.sel = null; }
 });
 
 cv.addEventListener('contextmenu', e => {
@@ -6688,7 +6641,7 @@ cv.addEventListener('contextmenu', e => {
   const p = toWorld(e);
   // 手机端长按接线柱不弹右键菜单，避免接线过程中被弹窗打断（桌面端右键功能保持不变）
   if (typeof mobCoarse === 'function' && mobCoarse() && pickTerminal(p)) {
-    hint('点按接线柱即可接线 · 拆线请用底部「✂ 拆线」模式');
+    hint('接线请用底部「✏ 接线」模式 · 拆线请用「✂ 拆线」模式');
     return;
   }
   showContextMenuAt(e, p);
@@ -7434,8 +7387,7 @@ function closePropPanel() { closeDeviceDialog(); }
 cv.addEventListener('dblclick', e => {
   if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) return;   // 接线/拆线模式下不打开设备设置，防止干扰
   const p = toWorld(e);
-  // 双击落在接线柱或导线上时不弹设备设置（接线时连点触点不会被大弹窗打断）；只有双击元件本体才打开设置
-  if (pickTerminal(p) || pickWire(p)) return;
+  // 接线模式 / 拆线模式已在上方直接 return，不会弹设置；正常模式双击元件（含其上的接线柱/触点）可打开设备设置
   const comp = pickComponent(p);
   if (comp) { SIM.selComp = comp; openDeviceDialog(comp); }
 });
@@ -13116,7 +13068,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v6.8.1 · 桌面版';
+  if (verEl) verEl.textContent = 'v6.8.2 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -18317,7 +18269,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v6.8.1 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v6.8.2 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   el.querySelectorAll('.mb-item').forEach(item => {
     item.querySelector('.mb-title').addEventListener('click', e => {
@@ -18795,7 +18747,7 @@ const V5_HELP = {
   ops:
     '<h3>🧭 基本流程</h3>' +
     '<div class="help-card"><b>1. 选元件</b> — 左侧工具轨点【元件库】或按 <kbd>L</kbd>，从 111 个元件里搜索 / 分类筛选；点一下即落到画布空位。<br>' +
-    '<b>2. 接线</b> — 先点一个接线柱（起点高亮），再点另一个接线柱；同一对端子再点一次 = 删除导线。交叉电压域（220V ↔ 12V ↔ 36V）会被拒绝。<br>' +
+    '<b>2. 接线</b> — 先点底部 / 编辑菜单【接线】进入接线模式（快捷键 <kbd>W</kbd>）：先点一个接线柱，再点另一个接线柱完成接线；交叉电压域（220V ↔ 12V ↔ 36V）会被拒绝。非接线模式下点击接线柱只选中/拖动元件，不会误接线。<br>' +
     '<b>2.5 接线模式 / 拆线模式</b> — 【接线】模式（快捷键 <kbd>W</kbd>）只响应接线柱接线，不会拨动开关或操作元件；【拆线】模式（快捷键 <kbd>X</kbd>）点导线或接线柱上的导线拆除，可连续拆；再点模式按钮或按 Esc 退出，均可撤销。同两点已有导线时接线点击不会自动拆线，请用拆线模式；也可右键导线 →「剪断导线」。<br>' +
     '<b>3. 推闸</b> — 点底部【推 闸】或按 <kbd>空格</kbd>；推闸带电后元件位置锁定不可拖动（先拉闸再移动），带电后严禁再接线（会被拦下并报警告）。<br>' +
     '<b>4. 测量</b> — 底部 4 种仪表 + 右侧实时检查器；<b>双击元件</b>打开设备设置（参数 / 接线触点 / 运行状态）。</div>' +
@@ -18882,7 +18834,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v6.8.1 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v6.8.2 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线 / 剪线（同两点再点一次 = 剪线），点导线选中后 Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -18907,7 +18859,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v6.8.1</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v6.8.2</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19091,7 +19043,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v6.8.1 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v6.8.2 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -24510,7 +24462,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v6.8.1 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v6.8.2 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
@@ -25034,7 +24986,7 @@ function setCutMode(on) {
     hint('拆线模式：点导线或接线柱上的导线直接拆除（可连续拆）');
     try { log('✂ 进入拆线模式', 'info'); } catch (e) {}
   } else {
-    SIM.hoverWire = null;
+    SIM.hoverWire = null; SIM.sel = null;
     hint('已退出拆线模式 · 恢复正常操作');
   }
 }
@@ -25435,7 +25387,7 @@ window.mobWithUndo = mobWithUndo;
     V5_HELP.ops =
       '<h3>🧭 基本流程（触屏）</h3>' +
       '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，选中元件后点画布空位放下（元件库会自动让出画布）。<br>' +
-      '<b>2. 接线</b> — 点底部「✏ 接线」进入接线模式（或直接点选接线柱）：先点一个接线柱，再点另一个接线柱完成接线（选中端子会高亮并显示预览线）。接线模式只能接线，不会拨动开关或操作元件；再点一次「✏ 接线」按钮或按返回键 / Esc 退出。同两个端子已有导线时不会自动拆线。<br>' +
+      '<b>2. 接线</b> — 先点底部「✏ 接线」进入接线模式：再点第一个接线柱、点第二个接线柱完成接线（选中端子会高亮并显示预览线）。普通模式（未进入接线/拆线）点击元件或接线柱只用于选中/拖动/操作元件，不会误触发连线；接线模式只能接线，不会拨动开关或操作元件；再点一次「✏ 接线」按钮或按返回键 / Esc 退出。同两个端子已有导线时不会自动拆线。<br>' +
       '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；再点一次「✂ 拆线」按钮或按返回键 / Esc 退出。拆错了点底部「↶」撤销。<br>' +
       '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
       '<b>5. 测量</b> — 点工具轨「⋯ 更多」→ 万用表 / 钳形表 / 相序表 / 测温枪；选中元件后画布上方会出现状态与快捷按钮（设置 / 动作 / 删除）。</div>' +
