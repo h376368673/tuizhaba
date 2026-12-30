@@ -2075,6 +2075,19 @@ body.wire-mode #cv{cursor:crosshair!important}
 }
 
 /* ══════════════════════════════════════════════════════════════
+   第 8 轮：去掉接线/拆线模式的大浮条与多余提示，手机画布不再被遮挡
+   ══════════════════════════════════════════════════════════════ */
+#cutBar,#wireBar{display:none!important}            /* 模式状态只靠底部/工具轨按钮高亮表示，不再弹大条 */
+body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!important}
+@media (pointer:coarse),(max-width:820px){
+  #hint{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:80vw;display:block;padding:3px 10px!important;font-size:11px!important;top:4px!important}
+  /* 折叠日志只留一个小按钮，不再显示一整条日志文字挡画布 */
+  #logbox.collapsed{width:auto!important;max-height:none!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible!important;backdrop-filter:none!important;left:6px!important;bottom:6px!important}
+  #logbox.collapsed>div{display:none!important}
+  #logbox.collapsed #logToggle{background:rgba(13,19,26,.88);border:1px solid #2a3a4e;border-radius:14px;padding:4px 10px;min-height:26px;font-size:11px;color:#8fa3ba}
+}
+
+/* ══════════════════════════════════════════════════════════════
    手机端优化 v6.5-mobile（第 4 轮：RCD 竞争热区、更多按钮置顶、状态胶囊、帮助触屏版、学院/出题器短屏、触屏防穿透）
    ══════════════════════════════════════════════════════════════ */
 .qb-state{font-size:11px;font-weight:800;padding:4px 7px;border-radius:6px;background:rgba(255,255,255,.06);color:#8ba0b6;white-space:nowrap;display:inline-flex;align-items:center}
@@ -6596,7 +6609,7 @@ cv.addEventListener('click', e => {
   }
   // 已选接线起点时（仅手机端）：小屏点偏到空白 / 元件不再直接取消起点（避免重来）：只有再点起点、点「取消接线」或按 Esc / 返回键才取消；桌面保持原行为
   if (mobHit && SIM.sel && !tidFirst) {
-    hint('接线起点仍是 ' + termName(SIM.sel) + ' — 对准目标接线柱再点，或点上方「取消接线」');
+    hint('起点：' + termName(SIM.sel) + ' — 点目标接线柱；再点起点取消');
     return;
   }
 
@@ -18783,7 +18796,7 @@ const V5_HELP = {
     '<h3>🧭 基本流程</h3>' +
     '<div class="help-card"><b>1. 选元件</b> — 左侧工具轨点【元件库】或按 <kbd>L</kbd>，从 111 个元件里搜索 / 分类筛选；点一下即落到画布空位。<br>' +
     '<b>2. 接线</b> — 先点一个接线柱（起点高亮），再点另一个接线柱；同一对端子再点一次 = 删除导线。交叉电压域（220V ↔ 12V ↔ 36V）会被拒绝。<br>' +
-    '<b>2.5 接线模式 / 拆线模式</b> — 【接线】模式（快捷键 <kbd>W</kbd>）只响应接线柱接线，不会拨动开关或操作元件；【拆线】模式（快捷键 <kbd>X</kbd>）点导线或接线柱上的导线拆除，可连续拆；点「完成」或 Esc 退出，均可撤销。同两点已有导线时接线点击不会自动拆线，请用拆线模式；也可右键导线 →「剪断导线」。<br>' +
+    '<b>2.5 接线模式 / 拆线模式</b> — 【接线】模式（快捷键 <kbd>W</kbd>）只响应接线柱接线，不会拨动开关或操作元件；【拆线】模式（快捷键 <kbd>X</kbd>）点导线或接线柱上的导线拆除，可连续拆；再点模式按钮或按 Esc 退出，均可撤销。同两点已有导线时接线点击不会自动拆线，请用拆线模式；也可右键导线 →「剪断导线」。<br>' +
     '<b>3. 推闸</b> — 点底部【推 闸】或按 <kbd>空格</kbd>；推闸带电后元件位置锁定不可拖动（先拉闸再移动），带电后严禁再接线（会被拦下并报警告）。<br>' +
     '<b>4. 测量</b> — 底部 4 种仪表 + 右侧实时检查器；<b>双击元件</b>打开设备设置（参数 / 接线触点 / 运行状态）。</div>' +
     '<h3>🖱 画布操作</h3>' +
@@ -24995,7 +25008,7 @@ function handleCutClick(e, p) {
     hint('该接线柱上没有可拆的导线');
     return true;
   }
-  if (!w) { hint('没点到导线 — 对准导线或接线柱再点一次'); return true; }
+  if (!w) { hint('请点击导线或接线柱上的导线'); return true; }
   cutWireNow(w);
   return true;
 }
@@ -25034,11 +25047,11 @@ function handleWireModeClick(e, p) {
     return true;
   }
   var tid = (typeof pickTerminalMob === 'function') ? pickTerminalMob(p) : pickTerminal(p);
-  if (!tid) { hint('接线模式：请点击接线柱接线（点上方「完成」退出接线模式）'); return true; }
+  if (!tid) { hint('请点击接线柱接线'); return true; }
   if (!SIM.sel) {
     SIM.sel = tid; SIM.selComp = null;
     try { playSwitch(); } catch (err) {}
-    hint('接线起点：' + termName(tid) + ' — 再点目标接线柱（同一点再点 = 取消）');
+    hint('起点：' + termName(tid) + ' — 点目标接线柱（同一点再点取消）');
     return true;
   }
   if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线起点'); return true; }
@@ -25420,8 +25433,8 @@ window.mobWithUndo = mobWithUndo;
     V5_HELP.ops =
       '<h3>🧭 基本流程（触屏）</h3>' +
       '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，选中元件后点画布空位放下（元件库会自动让出画布）。<br>' +
-      '<b>2. 接线</b> — 点底部「✏ 接线」进入接线模式（或直接点选接线柱）：先点一个接线柱（出现「接线起点」提示条），再点另一个接线柱完成接线。接线模式只能接线，不会拨动开关或操作元件；点顶部「完成」退出。同两个端子已有导线时不会自动拆线，会提示切到拆线模式。<br>' +
-      '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；点顶部「完成」退出。拆错了点底部「↶」撤销。<br>' +
+      '<b>2. 接线</b> — 点底部「✏ 接线」进入接线模式（或直接点选接线柱）：先点一个接线柱，再点另一个接线柱完成接线（选中端子会高亮并显示预览线）。接线模式只能接线，不会拨动开关或操作元件；再点一次「✏ 接线」按钮或按返回键 / Esc 退出。同两个端子已有导线时不会自动拆线。<br>' +
+      '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；再点一次「✂ 拆线」按钮或按返回键 / Esc 退出。拆错了点底部「↶」撤销。<br>' +
       '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
       '<b>5. 测量</b> — 点工具轨「⋯ 更多」→ 万用表 / 钳形表 / 相序表 / 测温枪；选中元件后画布上方会出现状态与快捷按钮（设置 / 动作 / 删除）。</div>' +
       '<h3>👆 触屏手势</h3>' +
@@ -25431,7 +25444,7 @@ window.mobWithUndo = mobWithUndo;
         '<div class="help-row"><span class="hk"><kbd>双指捏合</kbd></span><span class="hv">缩放画布（同时可双指平移）；原理图/框选模式下同样可用</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>长按约 0.5 秒</kbd></span><span class="hv">相当于电脑右键：端子 / 导线 / 元件菜单</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>双击元件</kbd></span><span class="hv">打开设备设置（参数 / 接线 / 运行状态）</span></div>' +
-        '<div class="help-row"><span class="hk"><kbd>接线 / 拆线模式</kbd></span><span class="hv">接线模式只响应接线柱；拆线模式只拆线；互斥切换，都可点「完成」或返回键退出</span></div>' +
+        '<div class="help-row"><span class="hk"><kbd>接线 / 拆线模式</kbd></span><span class="hv">接线模式只响应接线柱；拆线模式只拆线；互斥切换，再点模式按钮或按返回键退出</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>系统返回键</kbd></span><span class="hv">逐层关闭确认框 / 菜单 / 弹窗 / 拆线 / 仪表，最后再按一次退出</span></div>' +
       '</div>' +
       '<h3>🧰 手机端专属</h3>' +
@@ -25473,7 +25486,6 @@ window.mobWithUndo = mobWithUndo;
     if (lb && !lb.classList.contains('collapsed')) { lb.classList.add('collapsed'); if (lt) lt.textContent = '▸ 日志'; }
     if (typeof syncRailV5 === 'function') syncRailV5();
     if (typeof fit === 'function') fit();
-    setTimeout(function () { try { toast('点左侧工具轨打开元件库 · 底部「✂ 拆线」可拆线'); } catch (e) {} }, 900);
   } catch (e) {}
 })();
 
