@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v7.0.8">
+<meta name="app-version" content="v7.0.9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -316,6 +316,7 @@ footer{padding:9px 16px;gap:7px}
   background:radial-gradient(ellipse at 50% 44%,transparent 52%,rgba(0,0,0,.45) 100%);
 }
 #hint{z-index:6}
+#hint.alert{z-index:68}
 #logbox{z-index:6}
 .lib-toggle{z-index:31}
 
@@ -909,9 +910,9 @@ footer{padding:8px 14px;gap:6px;background:linear-gradient(180deg,#0b1119,#10192
 .zoom-ctl button:hover{background:#1a293a;color:#fff}
 .zoom-ctl span{min-width:40px;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#9fb5cb}
 footer .tip{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:1500px){footer .tip{display:none}}
+@media (max-width:1620px){footer .tip{display:none}}
 /* 第 27 轮：桌面 1280/1366 底栏收紧，避免最右缩放控件被裁 */
-@media (pointer:fine) and (max-width:1500px){
+@media (pointer:fine) and (max-width:1620px){
   footer{padding:7px 10px;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   footer::-webkit-scrollbar{display:none}
   footer .btn{padding:6px 9px;font-size:12px}
@@ -2353,7 +2354,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v7.0.8 Pro</em>
+      <em class="ver">v7.0.9 Pro</em>
     </div>
     <button id="mbToggle" type="button" title="菜单" aria-label="打开菜单">☰</button>
     <div class="scene-pick" id="scenePick">
@@ -2587,7 +2588,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.0.8</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.0.9</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -7770,8 +7771,8 @@ function deserialize(d) {
   if (d.fuseSt) {
     for (const fid in SIM.fuse) if (d.fuseSt[fid]) SIM.fuse[fid] = Object.assign({ blown:false, heat:0, arc:0 }, d.fuseSt[fid]);
   }
-  compSeq   = d.seq || 200;
-  SIM.wireSeq = d.wireSeq || 2000;
+  compSeq   = (d.seq != null ? Number(d.seq) : 200);
+  SIM.wireSeq = (d.wireSeq != null ? Number(d.wireSeq) : 2000);
   if (d.view) { VIEW.scale = d.view.scale; VIEW.x = d.view.x; VIEW.y = d.view.y; }
 
   SIM.live = false; SIM.solved = false; SIM.dirty = true;
@@ -13376,7 +13377,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v7.0.8 · 桌面版';
+  if (verEl) verEl.textContent = 'v7.0.9 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -15397,8 +15398,8 @@ function deserialize(d) {
   if (d.fuseSt) {
     for (const fid in SIM.fuse) if (d.fuseSt[fid]) SIM.fuse[fid] = Object.assign({ blown:false, heat:0, arc:0 }, d.fuseSt[fid]);
   }
-  compSeq   = d.seq || 200;
-  SIM.wireSeq = d.wireSeq || 2000;
+  compSeq   = (d.seq != null ? Number(d.seq) : 200);
+  SIM.wireSeq = (d.wireSeq != null ? Number(d.wireSeq) : 2000);
   if (d.view) { VIEW.scale = d.view.scale; VIEW.x = d.view.x; VIEW.y = d.view.y; }
 
   SIM.live = false; SIM.solved = false; SIM.dirty = true;
@@ -17531,7 +17532,7 @@ function buildPump() {
   const kaGroups = [];
   for (let gi = 0; gi < 2; gi++) {
     const c = 'KA1_C' + (gi + 1), n = 'KA1_N' + (gi + 1), nc = 'KA1_NC' + (gi + 1);
-    const y0 = 140 + 26 + gi * 60;
+    const y0 = 140 + 26 + gi * 90;
     defT(c, 600, y0, { label:'C' + (gi + 1), kind:'L', dev:'KA1' });
     defT(n, 600, y0 + 30, { label:'N' + (gi + 1), kind:'L', dev:'KA1' });
     defT(nc, 600, y0 + 60, { label:'NC' + (gi + 1), kind:'L', dev:'KA1' });
@@ -17539,7 +17540,7 @@ function buildPump() {
   }
   for (let gi = 2; gi < 4; gi++) {
     const c = 'KA1_C' + (gi + 1), n = 'KA1_N' + (gi + 1), nc = 'KA1_NC' + (gi + 1);
-    const y0 = 140 + 26 + (gi - 2) * 60;
+    const y0 = 140 + 26 + (gi - 2) * 90;
     defT(c, 750, y0, { label:'C' + (gi + 1), kind:'L', dev:'KA1' });
     defT(n, 750, y0 + 30, { label:'N' + (gi + 1), kind:'L', dev:'KA1' });
     defT(nc, 750, y0 + 60, { label:'NC' + (gi + 1), kind:'L', dev:'KA1' });
@@ -18655,7 +18656,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v7.0.8 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v7.0.9 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   let bd = document.getElementById('mbBackdrop');
   if (!bd) { bd = document.createElement('div'); bd.id = 'mbBackdrop'; document.body.appendChild(bd); }
@@ -19368,7 +19369,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v7.0.8 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v7.0.9 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线 / 剪线（同两点再点一次 = 剪线），点导线选中后 Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -19393,7 +19394,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.0.8</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.0.9</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19578,7 +19579,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v7.0.8 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v7.0.9 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -20562,6 +20563,7 @@ const V6 = {
   importedPacks: [],
   settings: { minimap: false, thermal: false, acadTab: 'path', acadLevel: '' },
   lessonBackup: null,
+  _carryBackup: null,
   academyOpen: false,
   major: {},
 };
@@ -20915,10 +20917,11 @@ function v6CurrentStep() {
 function v6StartLesson(pack, chapter, lesson) {
   if (!V6.lessonBackup) {
     try {
+      const carry = V6._carryBackup || null; V6._carryBackup = null;
       const libEl = document.getElementById('library'), insEl = document.getElementById('inspector');
       V6.lessonBackup = { packId: pack.id, gid: v6LessonGid(pack.id, lesson.id), json: JSON.stringify(serialize()),
-        ui: { lib: !!(libEl && libEl.classList.contains('open')), insp: !!(insEl && !insEl.classList.contains('hidden')) },
-        undo: { stack: V5_UNDO.stack.slice(), idx: V5_UNDO.idx, lastKey: V5_UNDO.lastKey } };
+        ui: (carry && carry.ui) ? carry.ui : { lib: !!(libEl && libEl.classList.contains('open')), insp: !!(insEl && !insEl.classList.contains('hidden')) },
+        undo: (carry && carry.undo) ? carry.undo : { stack: V5_UNDO.stack.slice(), idx: V5_UNDO.idx, lastKey: V5_UNDO.lastKey } };
     } catch (e) { V6.lessonBackup = null; }
   }
   v6CloseAcademy(); v6CloseAllV6Modals();
@@ -21022,6 +21025,8 @@ function v6AdvanceStep() {
 }
 function v6FinishWithResult(score, stars, extra) {
   const s = V6_LIVE; if (!s) return;
+  try { if (typeof setWireMode === 'function') setWireMode(false); } catch (e) {}
+  try { if (typeof setCutMode === 'function') setCutMode(false); } catch (e) {}
   score = Math.max(0, Math.min(100, Math.round(score)));
   const gid = s.gid, prev = V6.progress.lessons[gid] || { stars: 0, score: 0, done: false };
   const first = !prev.done;
@@ -21230,7 +21235,7 @@ document.addEventListener('click', e => {
   if (!s) return;
   if (act === 'next' && s.phase === 'done') {
     const nx = v6NextLessonOf(s.pack, s.gid);
-    if (nx) { V6_LIVE = null; const hud = document.getElementById('v6LessonHud'); if (hud) hud.classList.remove('show'); if (V6.lessonBackup) { try { deserialize(JSON.parse(V6.lessonBackup.json)); } catch (er) {} } V6.lessonBackup = null; v6StartLesson(nx.pack, nx.ch, nx.lesson); }
+    if (nx) { V6_LIVE = null; const hud = document.getElementById('v6LessonHud'); if (hud) hud.classList.remove('show'); const carry = V6.lessonBackup ? { undo: V6.lessonBackup.undo, ui: V6.lessonBackup.ui } : null; if (V6.lessonBackup) { try { deserialize(JSON.parse(V6.lessonBackup.json)); } catch (er) {} } V6.lessonBackup = null; V6._carryBackup = carry; try { v6StartLesson(nx.pack, nx.ch, nx.lesson); } finally { V6._carryBackup = null; } }
     return;
   }
   if (act === 'retry') { v6RestartLesson(); return; }
@@ -21431,9 +21436,9 @@ const V6_BUILTIN_PACK = {
         { type: 'read', title: '漏保跳闸意味着什么', html: '有人把一根导线从插座火线端 <b>SOCK_L</b> 直接接到了保护地 <b>PSU_PE</b> 上 — 火线电流经 PE 直接入地，火线流出电流 ≠ 零线回流电流，剩余电流远大于 30mA。<br>结果：一推闸，<span class="bad">漏电保护器立刻跳闸</span>！' },
         { type: 'action', do: 'pushOn', title: '推闸复现故障', text: '推闸试试 — 观察漏保会不会跳闸。', waitText: '等待推闸…' },
         { type: 'observe', title: '观察：漏保跳闸', text: '漏电保护器已动作、回路断电。', check: [{ type: 'rcd', expect: true }, { type: 'live', expect: false }], waitText: '等待漏电保护器跳闸…' },
-        { type: 'action', do: 'removeWire', a: 'SOCK_L', b: 'PSU_PE', title: '找出并拆除错误导线', text: '罪魁祸首是 <b>SOCK_L ↔ PSU_PE</b> 这根错误连线：先点底部【✂ 拆线】进入拆线模式（或右键那根橙色连线 → 删除导线），点这根错误连线拆掉它。可配合「视图 → 导线清单」查看。', waitText: '等待拆除 SOCK_L ↔ PSU_PE 的错误导线…', hint: '从插座 SOCK 向右接到 PE 母线/地的那根线；也可先点底部【✂ 拆线】再点它。' },
-        { type: 'action', do: 'pushOn', title: '复位漏保并重新推闸', text: '先按漏保面板上的 <b>R 复位按钮</b>（或菜单「工具 → 专业仪表箱 → 漏保测试 → 复位 R」）让漏保复位，再点底栏【推 闸】；这次应该不再跳闸。', waitText: '等待推闸…' },
-        { type: 'observe', title: '验证修复：恢复正常', text: '漏保不再跳闸，插座 SOCK 正常带电运行。', check: [{ type: 'live' }, { type: 'rcd', expect: false }, { type: 'loadOn', id: 'SOCK', minV: 150 }], waitText: '等待插座恢复正常运行…（若仍不通过：先拉闸 → 重新进入拆线模式拆掉 SOCK_L ↔ PSU_PE → 推闸 → 按漏保面板 R 复位）' },
+        { type: 'action', do: 'removeWire', a: 'SOCK_L', b: 'PSU_PE', title: '找出并拆除错误导线', text: '罪魁祸首是 <b>SOCK_L ↔ PSU_PE</b> 这根错误连线。<b>① 先点底栏【拉 闸】断电</b>（漏保跳闸 ≠ 总闸已分）；<b>② 拆线模式已自动开启</b>，直接点画布上那根橙色错误连线即可拆除。若想用右键：先按 Esc（或再点【✂ 拆线】）退出拆线模式，再右键导线 →「剪断导线」；也可在「视图 → 导线清单」里删除。', waitText: '等待拉闸后拆除 SOCK_L ↔ PSU_PE 的错误导线…', hint: '先点底栏【拉 闸】断电，再点橙色错误连线；拆线模式已自动开启，不用再点【拆线】。' },
+        { type: 'action', do: 'pushOn', title: '复位漏保并重新推闸', text: '先按漏保面板上的 <b>R 复位按钮</b>（或菜单「工具 → 专业仪表箱 → ⏱ 漏保 → 复位 R」）让漏保复位，再点底栏【推 闸】；这次应该不再跳闸。', waitText: '等待推闸…' },
+        { type: 'observe', title: '验证修复：恢复正常', text: '漏保不再跳闸，插座 SOCK 正常带电运行。', check: [{ type: 'live' }, { type: 'rcd', expect: false }, { type: 'loadOn', id: 'SOCK', minV: 150 }], waitText: '等待插座恢复正常运行…（若仍不通过：先点【拉 闸】→ 按漏保面板 R 复位 → 再推闸）' },
         { type: 'quiz', q: '漏保一送电就跳闸，最可能的原因是？', options: ['灯泡功率太小', '回路存在漏电：火线 / 零线碰 PE、PE 与 N 混接、设备受潮或绝缘损坏', '电压太高到 380V', '开关装反了'], answer: 1, explain: '先断开各分支逐个排查：拔掉所有负载仍跳 → 查线路；拔出某台设备后不跳 → 该设备漏电。' },
       ] },
       { id: 'l7-3', title: '电气火灾：短路拒动时，黄金几秒拉闸', desc: '断路器机构卡涩拒动，短路持续拉弧并即将起火 — 推闸后要在 9 秒内拉闸断电！', xp: 55, minutes: 6, tag: '高危', setup: { scene: 'single', clearWires: true, jam: { QF0: true }, wires: [['PSU_L', 'QF0_L_IN', 6], ['PSU_N', 'QF0_N_IN', 6], ['QF0_L_OUT', 'PSU_N', 16]] }, steps: [
@@ -22395,7 +22400,14 @@ function v6DrawGuide(ctx, now) {
   } else if (st.type === 'action') {
     if (st.do === 'removeWire' && st.a && st.b) {
       const A = termPt(st.a), B = termPt(st.b);
-      if (A && B) { ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,90,80,.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.restore(); v6Ring(ctx, (A.x + B.x) / 2, (A.y + B.y) / 2, '删除这根线', '#ff7a6a', now); }
+      if (A && B) {
+        const sc = VIEW.scale || 1;
+        const bow = Math.min(46, Math.abs(B.x - A.x) / sc * 0.16 + 10) * sc;
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,90,80,.8)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo((A.x + B.x) / 2, (A.y + B.y) / 2 + bow, B.x, B.y); ctx.stroke();
+        ctx.restore();
+        v6Ring(ctx, (A.x + B.x) / 2, (A.y + B.y) / 2 + bow / 2, '删除这根线', '#ff7a6a', now);
+      }
     } else if (st.do === 'toggle') {
       const sw = v6FindSwitch(st.id);
       if (sw && sw.rect) { const x = ox + (sw.rect[0] + sw.rect[2] / 2) * sc, y = oy + (sw.rect[1] + sw.rect[3] / 2) * sc; v6Ring(ctx, x, y, '点击 ' + (sw.name || sw.id), '#ffb454', now); }
@@ -24994,7 +25006,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v7.0.8 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v7.0.9 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
@@ -25560,7 +25572,7 @@ function handleWireModeClick(e, p) {
   var near2 = (typeof pickTerminalMobAmbiguous === 'function') ? pickTerminalMobAmbiguous(p) : null;
   var tid = (typeof pickTerminalMob === 'function') ? pickTerminalMob(p) : pickTerminal(p);
   if (tid && SIM.sel === tid) { SIM.sel = null; hint('已取消接线起点'); return true; }
-  if (tid && near2 && near2.id2 && near2.dpx2 <= 30 && (near2.dpx2 - near2.dpx1) < (SIM.sel ? 10 : 8)) {
+  if (tid && near2 && near2.id2 && near2.dpx1 > 2 && near2.dpx2 >= 0.5 && near2.dpx2 <= 30 && (near2.dpx2 - near2.dpx1) < 8) {
     try { warnHint('两个接线柱靠得太近（' + shortName(near2.id) + ' / ' + shortName(near2.id2) + '），请双指放大后再点'); } catch (err) {}
     return true;
   }
@@ -25742,6 +25754,7 @@ window.mobWithUndo = mobWithUndo;
   // 捕获阶段拦截破坏性入口（触屏上先确认再执行）
   document.addEventListener('click', function (e) {
     if (!mobCoarse() || MOB.bypass) return;
+    if (typeof V6_LIVE !== 'undefined' && V6_LIVE && !(typeof V6 !== 'undefined' && V6._setup)) return;
     var t = e.target;
     if (!t || !t.closest) return;
     var clearBtn = t.closest('#btnClear');
