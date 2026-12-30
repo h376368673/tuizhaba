@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v6.8.4">
+<meta name="app-version" content="v6.8.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -1813,6 +1813,7 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
 /* ══════════════════════════════════════════════════════════════
    手机端优化 v6.2-mobile（拆线模式 / 触控热区 / 小屏压缩 / 防误触）
    ══════════════════════════════════════════════════════════════ */
+#v5Toast{max-width:86vw!important;white-space:normal!important;text-align:center;line-height:1.5;z-index:170!important}
 .mbar{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:46;display:none;align-items:center;gap:8px;max-width:92%;padding:5px 6px 5px 12px;border-radius:22px;background:rgba(13,19,26,.94);border:1px solid #3a4d63;color:#cfe0f2;font-size:11.5px;box-shadow:0 10px 26px -10px rgba(0,0,0,.85);backdrop-filter:blur(8px);white-space:nowrap}
 .mbar:not(.hidden){display:inline-flex}
 .mbar em{font-style:normal;color:#8fa3ba;font-size:11px;overflow:hidden;text-overflow:ellipsis}
@@ -2138,7 +2139,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v6.8.4 Pro</em>
+      <em class="ver">v6.8.5 Pro</em>
     </div>
     <div class="scene-pick" id="scenePick">
       <button class="scene-trigger" id="sceneTrigger" title="切换场景（数字键 1-9 / 0）">
@@ -2366,7 +2367,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v6.8.4</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v6.8.5</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -8043,6 +8044,14 @@ const $ = s => document.querySelector(s);
 
 $('#btnOn').addEventListener('click', () => {
   if (SIM.live) return;
+  // 推闸时自动退出接线模式 / 拆线模式（静默退出，不弹提示）
+  try {
+    if (typeof MOB !== 'undefined' && MOB) {
+      MOB.quiet = true;
+      if (typeof setCutMode === 'function' && MOB.cut) setCutMode(false);
+      if (typeof setWireMode === 'function' && MOB.wire) setWireMode(false);
+    }
+  } catch (e0) {} finally { try { if (typeof MOB !== 'undefined' && MOB) MOB.quiet = false; } catch (e0) {} }
   let dead = false;
   for (const id in SIM.brk) {
     if (SIM.brk[id].destroyed) { dead = true; break; }
@@ -13071,7 +13080,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v6.8.4 · 桌面版';
+  if (verEl) verEl.textContent = 'v6.8.5 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -18241,7 +18250,7 @@ function v5MenuDefs() {
       '-',
       { icon:'power', label:'收起全部仪表', fn:() => { if (DMM.open) toggleDmm(false); for (const k of ['clamp', 'phase', 'irt']) if (V5_TOOLS[k].open) toggleTool(k, false); } },
       '-',
-      { icon:'shield', label:'重新运行弱电自检', fn:() => document.getElementById('insBtnCheck').click() },
+      { icon:'shield', label:'运行自检（电路 + 弱电）', fn:() => document.getElementById('insBtnCheck').click() },
     ]},
     { id:'help', label:'帮助', rows:[
       { icon:'help', label:'帮助中心', key:'F1 / ?', fn:() => openHelp('ops') },
@@ -18272,7 +18281,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v6.8.4 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v6.8.5 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   el.querySelectorAll('.mb-item').forEach(item => {
     item.querySelector('.mb-title').addEventListener('click', e => {
@@ -18633,6 +18642,7 @@ document.getElementById('insClose').addEventListener('click', () => toggleInspec
 document.getElementById('insBtnOn').addEventListener('click', () => document.getElementById('btnOn').click());
 document.getElementById('insBtnOff').addEventListener('click', () => document.getElementById('btnOff').click());
 document.getElementById('insBtnCheck').addEventListener('click', () => {
+  if (typeof runSelfCheck === 'function') { runSelfCheck(); return; }
   if (!SIM.live) { hint('先推闸再运行弱电自检'); return; }
   inspectLowVoltage();
 });
@@ -18839,7 +18849,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v6.8.4 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v6.8.5 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线 / 剪线（同两点再点一次 = 剪线），点导线选中后 Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -18864,7 +18874,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v6.8.4</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v6.8.5</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19048,7 +19058,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v6.8.4 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v6.8.5 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -19828,7 +19838,7 @@ function v5StyleToast(el) {
   el.style.boxShadow = light ? '0 10px 26px -10px rgba(30,50,70,.4)' : '0 10px 30px -8px rgba(0,0,0,.8)';
 }
 let v5ToastTimer2 = null;
-function toast(msg) {
+function toast(msg, ms) {
   let el = document.getElementById('v5Toast');
   if (!el) {
     el = document.createElement('div'); el.id = 'v5Toast'; el.className = 'toast';
@@ -19839,7 +19849,7 @@ function toast(msg) {
   v5StyleToast(el);
   el.textContent = msg; el.style.opacity = 1;
   clearTimeout(v5ToastTimer2);
-  v5ToastTimer2 = setTimeout(() => { el.style.opacity = 0; }, 1800);
+  v5ToastTimer2 = setTimeout(() => { el.style.opacity = 0; }, ms || 1800);
 }
 
 /* ── 颜色亮度判断（用于浅色画布上给浅色文字加深色描边） ── */
@@ -24467,7 +24477,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v6.8.4 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v6.8.5 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
@@ -24992,7 +25002,8 @@ function setCutMode(on) {
     try { log('✂ 进入拆线模式', 'info'); } catch (e) {}
   } else {
     SIM.hoverWire = null; SIM.sel = null;
-    hint('已退出拆线模式 · 恢复正常操作');
+    if (!MOB.quiet) hint('已退出拆线模式 · 恢复正常操作');
+    else { try { var h1 = document.getElementById('hint'); if (h1) { h1.style.opacity = 0; h1.textContent = ''; } } catch (e) {} }
   }
 }
 function toggleCutMode() { setCutMode(!MOB.cut); }
@@ -25057,7 +25068,8 @@ function setWireMode(on) {
     try { log('✏ 进入接线模式（只能接线，不操作元件）', 'info'); } catch (e) {}
   } else {
     SIM.sel = null;
-    hint('已退出接线模式 · 恢复正常操作');
+    if (!MOB.quiet) hint('已退出接线模式 · 恢复正常操作');
+    else { try { var h2 = document.getElementById('hint'); if (h2) { h2.style.opacity = 0; h2.textContent = ''; } } catch (e) {} }
   }
 }
 function toggleWireMode() { setWireMode(!MOB.wire); }
@@ -25394,8 +25406,8 @@ window.mobWithUndo = mobWithUndo;
       '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，选中元件后点画布空位放下（元件库会自动让出画布）。<br>' +
       '<b>2. 接线</b> — 先点底部「✏ 接线」进入接线模式：再点第一个接线柱、点第二个接线柱完成接线（选中端子会高亮并显示预览线）。普通模式（未进入接线/拆线）点击元件或接线柱只用于选中/拖动/操作元件，不会误触发连线；接线模式只能接线，不会拨动开关或操作元件；再点一次「✏ 接线」按钮或按返回键 / Esc 退出。同两个端子已有导线时不会自动拆线。<br>' +
       '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；再点一次「✂ 拆线」按钮或按返回键 / Esc 退出。拆错了点底部「↶」撤销。<br>' +
-      '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
-      '<b>5. 测量</b> — 点工具轨「⋯ 更多」→ 万用表 / 钳形表 / 相序表 / 测温枪；选中元件后画布上方会出现状态与快捷按钮（设置 / 动作 / 删除）。</div>' +
+      '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸时会自动退出接线/拆线模式；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
+      '<b>5. 测量与自检</b> — 点工具轨「⋯ 更多」→ 万用表 / 钳形表 / 相序表 / 测温枪；「更多 → 实时检查器」底部有「自检」按钮：推闸后点击会检查电路与弱电设备，用提示音 + 底部结论告诉你是否通过（详细结果写入日志）。</div>' +
       '<h3>👆 触屏手势</h3>' +
       '<div class="help-grid">' +
         '<div class="help-row"><span class="hk"><kbd>单指点按</kbd></span><span class="hv">选元件 / 选接线柱 / 拨开关</span></div>' +
@@ -25428,6 +25440,90 @@ window.mobWithUndo = mobWithUndo;
     }
   } catch (e) {}
 })();
+
+/* ── 自检（电路 + 弱电）：给出结论、提示音与日志，不再静默 ── */
+function collectSelfCheckIssues() {
+  var errs = [], warns = [];
+  try {
+    for (var id in BREAKERS) {
+      var st = SIM.brk[id], B = BREAKERS[id]; if (!st || !B) continue;
+      if (st.destroyed) errs.push(compName(B) + ' 已炸毁');
+      else if (st.tripped) errs.push(compName(B) + ' 已脱扣跳闸');
+      if (B.jam && st.closed) warns.push(compName(B) + ' 机构卡涩拒动');
+    }
+    if (RCD.show && SIM.rcd.tripped) errs.push('漏电保护器跳闸');
+    for (var fid in FUSES) { var fs = SIM.fuse[fid]; if (fs && fs.blown) errs.push(compName(FUSES[fid]) + ' 已熔断'); }
+    for (var i = 0; i < SIM.wires.length; i++) {
+      var w = SIM.wires[i], ws = SIM.wireSt[w.id]; if (!ws) continue;
+      if (ws.burned) errs.push('导线 #' + w.id + ' 已烧毁');
+      else if (ws.T > 70) warns.push('导线 #' + w.id + ' 过热 ' + ws.T.toFixed(0) + '℃');
+      if (w.loose && !ws.burned) warns.push('导线 #' + w.id + ' 接线松动');
+    }
+    for (var j = 0; j < LOADS.length; j++) {
+      var l = LOADS[j], ls = SIM.load[l.id];
+      if (ls && ls.destroyed) errs.push(l.name + ' 过流烧毁');
+      else if (SIM.live && ls && Math.abs(ls.V) > 25 && Math.abs(ls.V) < 195) warns.push(l.name + ' 欠压 ' + Math.abs(ls.V).toFixed(0) + 'V');
+    }
+    for (var kid in KMS) {
+      var kst = SIM.km[kid], K = KMS[kid];
+      if (kst && !kst.on && SIM.live && kst.coilV > 1 && kst.coilV < K.Vn * (K.pickup || 0.82)) warns.push(K.name + ' 线圈电压不足 ' + kst.coilV.toFixed(0) + 'V');
+    }
+    for (var ti = 0; ti < TRANS.length; ti++) {
+      var tr = TRANS[ti], xs = SIM.xf && SIM.xf[tr.id];
+      if (xs && xs.overload) warns.push(tr.name + ' 过载 ' + xs.P.toFixed(0) + 'W');
+    }
+    if (typeof UPV5 !== 'undefined' && UPV5 && UPV5.tripped) errs.push('进线上级熔断器动作');
+    if (SIM.live && SIM.solved && (SIM.I_src || 0) > 200) errs.push('短路电流 ' + fmtA(SIM.I_src));
+    if (typeof FIRE5 !== 'undefined' && FIRE5) {
+      var sp = FIRE5.spots || [];
+      for (var fi = 0; fi < sp.length; fi++) errs.push('🔥 起火：' + (sp[fi].label || '线路'));
+      for (var wid in (FIRE5.arcFaults || {})) warns.push('导线 #' + wid + ' 持续拉弧');
+    }
+  } catch (e) {}
+  return { errs: errs, warns: warns };
+}
+function runSelfCheck() {
+  function beep(ok) {
+    try {
+      if (typeof playBeepTone === 'function') {
+        if (ok) { playBeepTone(880, 0.09, 0.055, 'sine'); setTimeout(function () { playBeepTone(1320, 0.14, 0.055, 'sine'); }, 120); }
+        else { playBeepTone(320, 0.18, 0.065, 'square'); setTimeout(function () { playBeepTone(220, 0.2, 0.065, 'square'); }, 190); }
+      }
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 25 : [30, 60, 30]); } catch (e) {}
+  }
+  if (!SIM.live) {
+    try { toast('请先推闸后再运行自检', 2600); } catch (e) { hint('请先推闸后再运行自检'); }
+    beep(false);
+    return false;
+  }
+  var before = SIM.log.length;
+  try { inspectLowVoltage(); } catch (e) {}
+  var lvOk = 0, lvBad = 0;
+  for (var i = before; i < SIM.log.length; i++) {
+    var it = SIM.log[i], txt = String(it && it.txt || '');
+    if (it.cls === 'ok' && txt.indexOf('✓') >= 0) lvOk++;
+    else if ((it.cls === 'warn' || it.cls === 'err') && txt.indexOf('✗') >= 0) lvBad++;
+  }
+  var issues = collectSelfCheckIssues();
+  var errs = issues.errs.slice(), warns = issues.warns.slice();
+  if (lvBad) errs.push(lvBad + ' 项弱电设备异常');
+  var ok = errs.length === 0 && warns.length === 0;
+  var summary;
+  if (ok) {
+    summary = '✓ 自检通过：' + (lvOk ? '弱电 ' + lvOk + ' 项正常 · ' : '') + '电路无异常';
+  } else {
+    var parts = [];
+    if (errs.length) parts.push(errs.slice(0, 2).join('；') + (errs.length > 2 ? ' 等共 ' + errs.length + ' 项异常' : ''));
+    if (warns.length) parts.push(warns.slice(0, 2).join('；') + (warns.length > 2 ? ' 等共 ' + warns.length + ' 项告警' : ''));
+    summary = (errs.length ? '⚠ 自检发现异常：' : '⚠ 自检发现告警：') + parts.join('；');
+  }
+  try { log('🧪 自检结论：' + summary, ok ? 'ok' : (errs.length ? 'err' : 'warn')); } catch (e) {}
+  try { toast(summary, 4600); } catch (e) { hint(summary, !ok); }
+  beep(ok);
+  return ok;
+}
+window.runSelfCheck = runSelfCheck;
 
 /* ── 手机端首屏：默认收起元件库 / 检查器，把画布留给接线；日志默认折叠 ── */
 (function initMobileLayout() {
