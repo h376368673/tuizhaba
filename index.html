@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v7.0.4">
+<meta name="app-version" content="v7.0.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -2269,6 +2269,44 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   #v7Studio .v7-st-col,#v7Studio .v7-st-side{overflow:visible!important;height:auto!important;max-height:none!important;min-height:0!important}
   #v7Studio .v7-st-side{border-left:none!important;padding-left:0!important;border-top:1px solid var(--v6-line2);padding-top:8px;margin-top:8px}
 }
+/* ══════════════════════════════════════════════════════════════
+   第 24 轮：手机横屏侧边菜单抽屉 + 二级页面右侧整高侧边面板
+   仅 (pointer:coarse) and (orientation:landscape) and (max-height:520px) 生效，
+   桌面/竖屏保持原样；菜单栏脱离文档流后 #stage 自动增高（原 #menubar 高度）
+   ══════════════════════════════════════════════════════════════ */
+#mbToggle{display:none}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){
+  /* 顶栏菜单触发按钮 */
+  #mbToggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:32px;flex-shrink:0;border:1px solid #2a3644;border-radius:8px;background:linear-gradient(180deg,#1a232f,#131a24);color:#ffb454;font-size:18px;line-height:1;cursor:pointer;padding:0;font-family:inherit}
+  #mbToggle:active{background:#1f2a38}
+  .brand .ver{display:none!important}
+  /* 菜单栏 → 左侧滑出抽屉（固定定位脱离文档流） */
+  #menubar{position:fixed;left:0;top:0;bottom:0;width:min(320px,86vw);height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 14px;overflow-y:auto;z-index:110;background:linear-gradient(180deg,#0e1621,#0a1017);border-right:1px solid #1c2a3b;border-bottom:none;box-shadow:12px 0 36px rgba(0,0,0,.72);transform:translateX(-105%);visibility:hidden;transition:transform .18s ease;-webkit-overflow-scrolling:touch}
+  body.mb-drawer-open #menubar{transform:none;visibility:visible}
+  #menubar .mb-item{display:block!important;margin:0!important;padding:0!important;min-width:0!important;border-radius:8px}
+  #menubar .mb-title{width:100%;justify-content:flex-start;padding:0 10px;height:42px;gap:6px;font-size:13.5px;align-self:auto;flex:none}
+  #menubar .mb-caret{display:inline-block!important;margin-left:auto;font-size:10px;transition:transform .15s}
+  #menubar .mb-item.open .mb-caret{transform:rotate(180deg)}
+  #menubar .mb-item.open::after{display:none!important}
+  /* 抽屉内二级菜单改为静态手风琴 */
+  #menubar .mb-menu{position:static!important;display:none!important;min-width:0!important;max-width:none!important;width:auto!important;max-height:none!important;overflow:visible!important;border:none!important;background:transparent!important;box-shadow:none!important;padding:0 0 6px 8px!important;border-radius:0!important;backdrop-filter:none!important}
+  #menubar .mb-item.open .mb-menu{display:block!important;animation:none!important}
+  #menubar .mb-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 4px!important}
+  #menubar .mb-row{min-height:38px;padding:6px 8px;font-size:12.5px}
+  #menubar .mb-grid .mb-row{min-height:38px;padding:6px 8px}
+  #menubar .mb-right{display:none!important}
+  #menubar .mb-menu.has-more::after{display:none!important}
+  /* 遮罩：低于抽屉 110、高于顶栏 72 */
+  #mbBackdrop.open{z-index:105;background:rgba(0,0,0,.46)}
+
+  /* 二级页面：居中弹窗 → 右侧整高侧边面板（左侧留画布/遮罩，点遮罩仍可关闭） */
+  #devModal,#helpModal{align-items:stretch!important;justify-content:flex-end!important}
+  #devModal .dev-dialog,#helpModal .help-dialog{width:min(560px,86vw)!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:12px 0 0 12px!important}
+  #devModal .dd-body,#helpModal .help-body{flex:1!important;min-height:0!important;max-height:none!important}
+  .v6-modal{align-items:stretch!important;justify-content:flex-end!important}
+  .v6-modal .v6-dialog{width:min(560px,86vw)!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:14px 0 0 14px!important}
+  #v6Academy .v6-dlg-academy,#v7Studio .v7-dlg-studio,#v6Slots .v6-dlg-slots,#v6WireList .v6-dlg-wirelist,#v6Analysis .v6-dlg-analysis,#v7Master .v7-dlg-master{width:min(560px,86vw)!important;height:100%!important;max-height:100%!important}
+}
 </style>
 </head>
 <body>
@@ -2282,8 +2320,9 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v7.0.4 Pro</em>
+      <em class="ver">v7.0.5 Pro</em>
     </div>
+    <button id="mbToggle" type="button" title="菜单" aria-label="打开菜单">☰</button>
     <div class="scene-pick" id="scenePick">
       <button class="scene-trigger" id="sceneTrigger" title="切换场景（数字键 1-9 / 0）">
         <span class="sp-dot"></span>
@@ -2515,7 +2554,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.0.4</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.0.5</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -12485,6 +12524,7 @@ function renderDeviceDialog() {
 function openDeviceDialog(comp) {
   const k = compKind(comp); if (!k) return;
   closeCtxMenu(); closeSceneMenu();
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   captureParamDraft();
   DD.open = true; DD.comp = comp; DD.tab = 'params'; DD.draft = {};
   ddModal.classList.remove('hidden');
@@ -13275,7 +13315,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v7.0.4 · 桌面版';
+  if (verEl) verEl.textContent = 'v7.0.5 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -18511,6 +18551,17 @@ function v5MenuDefs() {
     ]},
   ];
 }
+function isMbSideMode() {
+  try {
+    return !!(window.matchMedia && matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:520px)').matches && (!window.innerHeight || window.innerHeight <= 520));
+  } catch (e) { return false; }
+}
+function openMbDrawer() {
+  try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (e) {}
+  updateMenubarState();
+  document.body.classList.add('mb-drawer-open', 'mb-open');
+  var bd = document.getElementById('mbBackdrop'); if (bd) bd.classList.add('open');
+}
 function buildMenubar() {
   const el = document.getElementById('menubar'); if (!el) return;
   const defs = v5MenuDefs();
@@ -18536,25 +18587,46 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v7.0.4 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v7.0.5 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   let bd = document.getElementById('mbBackdrop');
   if (!bd) { bd = document.createElement('div'); bd.id = 'mbBackdrop'; document.body.appendChild(bd); }
   if (!bd.dataset.bound) { bd.dataset.bound = '1'; bd.addEventListener('click', function () { closeMenubar(); }); }
+  const mbTog = document.getElementById('mbToggle');
+  if (mbTog && !mbTog.dataset.bound) {
+    mbTog.dataset.bound = '1';
+    mbTog.addEventListener('click', e => {
+      e.stopPropagation(); e.preventDefault();
+      if (document.body.classList.contains('mb-drawer-open')) closeMenubar(); else openMbDrawer();
+    });
+  }
   el.querySelectorAll('.mb-item').forEach(item => {
     item.addEventListener('click', e => {
       if (e.target.closest('.mb-menu')) return;
       e.stopPropagation();
       const wasOpen = item.classList.contains('open');
+      if (isMbSideMode()) {
+        el.querySelectorAll('.mb-item.open').forEach(x => {
+          if (x === item) return;
+          x.classList.remove('open');
+          const xt = x.querySelector('.mb-title'); if (xt) xt.setAttribute('aria-expanded', 'false');
+        });
+        item.classList.toggle('open', !wasOpen);
+        const mt = item.querySelector('.mb-title'); if (mt) mt.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
+        if (!wasOpen) { try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (er) {} }
+        return;
+      }
       refreshMenubarOpen(wasOpen ? null : item.dataset.mb);
     });
     item.addEventListener('pointerenter', e => {
+      if (isMbSideMode()) return;
       if (e.pointerType && e.pointerType !== 'mouse') return;
       if (!(window.matchMedia && matchMedia('(hover:hover)').matches)) return;
       if (el.querySelector('.mb-item.open') && !item.classList.contains('open')) refreshMenubarOpen(item.dataset.mb);
     });
     const t = item.querySelector('.mb-title');
     if (t) t.addEventListener('keydown', e => {
+      if (isMbSideMode() && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) e.stopPropagation();
       if (e.key === 'ArrowDown') {
         e.preventDefault(); refreshMenubarOpen(item.dataset.mb);
         const f = item.querySelector('.mb-row:not(.disabled)'); if (f) f.focus();
@@ -18610,6 +18682,7 @@ function updateMenubarState() {
   });
 }
 function fitMenubarDropdown() {
+  if (isMbSideMode()) return;
   const bar = document.getElementById('menubar'); if (!bar) return;
   const item = bar.querySelector('.mb-item.open'); if (!item) return;
   const menu = item.querySelector('.mb-menu'); if (!menu) return;
@@ -18638,6 +18711,14 @@ window.fitMenubarDropdown = fitMenubarDropdown;
 function refreshMenubarOpen(openId) {
   const el = document.getElementById('menubar'); if (!el) return;
   if (!el.dataset.built) { try { buildMenubar(); el.dataset.built = '1'; } catch (e) {} }
+  if (isMbSideMode()) {
+    if (!openId) { closeMenubar(); return; }
+    openMbDrawer();
+    el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
+    const sit = el.querySelector('.mb-item[data-mb="' + openId + '"]');
+    if (sit) { sit.classList.add('open'); const t = sit.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'true'); }
+    return;
+  }
   updateMenubarState();
   if (openId) { try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (e) {} }
   el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
@@ -18655,6 +18736,7 @@ function refreshMenubarOpen(openId) {
   }
 }
 function closeMenubar() {
+  document.body.classList.remove('mb-drawer-open');
   const el = document.getElementById('menubar'); if (!el) return;
   el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
   document.body.classList.remove('mb-open');
@@ -19209,7 +19291,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v7.0.4 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v7.0.5 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线 / 剪线（同两点再点一次 = 剪线），点导线选中后 Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -19234,7 +19316,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.0.4</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.0.5</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19304,7 +19386,7 @@ window.addEventListener('keydown', e => {
   }
   if (ctrl || e.altKey || e.metaKey) return;
   if (e.key === 'Escape') {
-    if (document.querySelector('#menubar .mb-item.open')) { closeMenubar(); e.stopImmediatePropagation(); return; }
+    if (document.body.classList.contains('mb-drawer-open') || document.querySelector('#menubar .mb-item.open')) { closeMenubar(); e.stopImmediatePropagation(); return; }
     if (typeof CTX !== 'undefined' && CTX.open) return;
     let closed = false;
     for (const kk of ['irt', 'phase', 'clamp']) if (V5_TOOLS[kk].open) { toggleTool(kk, false); closed = true; }
@@ -19419,7 +19501,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v7.0.4 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v7.0.5 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -20908,6 +20990,9 @@ function v6QuizAnswer(optIdx) {
     } catch (e) {}
     renderLessonHud();
   }
+  // 答题后把 HUD 滚到底部，确保「✓ 回答正确」反馈与「下一步」按钮在矮屏立即可见
+  const hud = document.getElementById('v6LessonHud');
+  if (hud && hud.scrollHeight > hud.clientHeight + 2) hud.scrollTop = hud.scrollHeight;
 }
 function v6LessonHint() {
   const s = V6_LIVE; if (!s || s.phase !== 'run') return;
@@ -21021,6 +21106,12 @@ function renderLessonHud() {
 function v6Esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function v6Safe(pack, html) { return (typeof v6SanitizeHtml === 'function') ? v6SanitizeHtml(html) : v6Esc(html); }
 document.addEventListener('click', e => {
+  const opt = e.target && e.target.closest ? e.target.closest('[data-v6opt]') : null;
+  if (opt) {
+    e.preventDefault();
+    if (!opt.disabled) v6QuizAnswer(Number(opt.dataset.v6opt));
+    return;
+  }
   const b = e.target && e.target.closest ? e.target.closest('[data-v6lh]') : null;
   if (!b) return;
   const act = b.dataset.v6lh, s = V6_LIVE;
@@ -21377,6 +21468,7 @@ function ensureAcademyDom() {
   document.getElementById('v6AcaCloseBtn').addEventListener('click', v6CloseAcademy);
 }
 function v6OpenAcademy(tab) {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   ensureAcademyDom();
   if (tab) V6.settings.acadTab = tab;
   v6CloseAllV6Modals();
@@ -21579,6 +21671,7 @@ function ensureSlotsDom() {
   document.getElementById('v6AutoRestoreBtn').addEventListener('click', () => { v6RestoreAutosaveGuarded(function () { el.classList.add('hidden'); V6.slotsOpen = false; }); });
 }
 function v6OpenSlots() {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   ensureSlotsDom(); v6CloseAllV6Modals();
   V6.slotsOpen = true; document.getElementById('v6Slots').classList.remove('hidden'); v6RenderSlots();
 }
@@ -21628,6 +21721,7 @@ function v6RestoreAutosave(silent) {
    导线清单
    ========================================================================== */
 function v6OpenWireList() {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   let el = document.getElementById('v6WireList');
   if (!el) {
     const wrap = document.createElement('div');
@@ -21704,6 +21798,7 @@ function v6FocusWire(id) {
    专业校验分析弹窗
    ========================================================================== */
 function v6OpenAnalysis() {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   let el = document.getElementById('v6Analysis');
   if (!el) {
     const wrap = document.createElement('div');
@@ -24050,6 +24145,7 @@ function v7EnsureMasterDom() {
   });
 }
 function v7OpenMaster() {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   v7EnsureMasterDom(); v7CloseOtherV7Modals('master');
   V7.masterOpen = true; document.getElementById('v7Master').classList.remove('hidden'); v7RenderMaster();
 }
@@ -24186,6 +24282,7 @@ function v7StCaptureSnap() {
   catch (e) { V7_ST.snap = null; }
 }
 function v7OpenStudio() {
+  try { if (typeof closeMenubar === 'function') closeMenubar(); } catch (e) {}
   v7EnsureStudioDom(); v7CloseOtherV7Modals('studio');
   V7_ST.open = true; const el = document.getElementById('v7Studio'); el.classList.remove('hidden');
   if (!V7_ST.snap) v7StCaptureSnap();
@@ -24783,7 +24880,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v7.0.4 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v7.0.5 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
@@ -25889,7 +25986,7 @@ window.runSelfCheck = runSelfCheck;
   function closeTop() {
     try { var mc = document.getElementById('mConfirm'); if (mc && !mc.classList.contains('hidden')) { mobCloseConfirm(); return true; } } catch (e) {}
     try { var mm = document.getElementById('mMore'); if (mm && mm.classList.contains('open')) { mm.classList.remove('open'); return true; } } catch (e) {}
-    try { var mbo = document.querySelector('#menubar .mb-item.open'); if (mbo) { closeMenubar(); return true; } } catch (e) {}
+    try { var mbo = document.querySelector('#menubar .mb-item.open'); if (mbo || document.body.classList.contains('mb-drawer-open')) { closeMenubar(); return true; } } catch (e) {}
     try { if (typeof CTX !== 'undefined' && CTX.open) { closeCtxMenu(); return true; } } catch (e) {}
     try { var sp = document.getElementById('scenePick'); if (sp && sp.classList.contains('open')) { sp.classList.remove('open'); return true; } } catch (e) {}
     try { if (typeof helpOpen !== 'undefined' && helpOpen) { closeHelp(); return true; } } catch (e) {}
