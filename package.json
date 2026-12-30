@@ -1,7 +1,7 @@
 {
   "name": "tuizha",
   "private": true,
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "推闸吧 · 电工接线模拟器（Tauri 桌面版）",
   "license": "MIT",
   "scripts": {
