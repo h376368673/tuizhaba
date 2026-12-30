@@ -1824,6 +1824,10 @@ html[data-ui="light"] .v7-sch{background:#f2f7fb}
 #wireBar .mbar-t{color:#5fe3a1;overflow:hidden;text-overflow:ellipsis;max-width:44vw;display:inline-block;vertical-align:middle}
 body.cut-mode #cv{cursor:crosshair!important}
 #btnCut.on{background:linear-gradient(180deg,#3a2c16,#2a2012);border-color:#8a5a22;color:#ffc46b;box-shadow:0 0 14px -4px rgba(255,160,44,.55)}
+#btnWire.on{background:linear-gradient(180deg,#143a2c,#0e2a20);border-color:#2f8a66;color:#7dffd2;box-shadow:0 0 14px -4px rgba(61,220,132,.55)}
+body.wire-mode #cv{cursor:crosshair!important}
+#wireBar{border-color:#2f8a66;background:rgba(8,28,22,.96)}
+#wireExit{border-color:#2f8a66!important;background:#123a2c!important;color:#8ef0c0!important}
 .m-confirm{width:min(320px,86vw);background:linear-gradient(180deg,#151f2a,#0e151e);border:1px solid #33485f;border-radius:12px;padding:14px 14px 12px;box-shadow:0 30px 80px -18px rgba(0,0,0,.95);color:#c9d6e4}
 .mc-title{font-size:14px;font-weight:800;color:#e4edf6;margin-bottom:6px}
 .mc-text{font-size:12px;line-height:1.6;color:#8fa3ba;margin-bottom:12px}
@@ -1898,12 +1902,12 @@ body.cut-mode #cv{cursor:crosshair!important}
   footer{padding:5px 6px;gap:4px;min-height:48px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:center}
   footer .btn, footer .btn.primary, footer #btnOff{min-height:40px;padding:7px 12px;font-size:13px}
   footer .btn.primary{padding:7px 16px;font-weight:800}
-  footer #btnCut, footer #btnUndo, footer #btnRedo, footer #btnFit{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:42px;padding:6px 10px;font-size:13px;flex-shrink:0}
+  footer #btnCut, footer #btnWire, footer #btnUndo, footer #btnRedo, footer #btnFit{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:42px;padding:6px 10px;font-size:13px;flex-shrink:0}
   footer #btnUndo, footer #btnRedo{font-size:17px;padding:4px 12px}
-  footer #btnOn{order:1} footer #btnOff{order:2} footer #btnCut{order:3} footer #btnUndo{order:4} footer #btnRedo{order:5} footer #btnFit{order:6}
-  footer .gauge-pick{order:7;flex-shrink:0}
+  footer #btnOn{order:1} footer #btnOff{order:2} footer #btnWire{order:3} footer #btnCut{order:4} footer #btnUndo{order:5} footer #btnRedo{order:6} footer #btnFit{order:7}
+  footer .gauge-pick{order:8;flex-shrink:0}
   footer #gauge{min-height:38px;font-size:12.5px;padding:4px 6px}
-  footer .zoom-ctl{order:8;flex-shrink:0;padding:3px;min-height:38px}
+  footer .zoom-ctl{order:9;flex-shrink:0;padding:3px;min-height:38px}
   footer .zoom-ctl button{width:32px;height:32px;font-size:16px}
   footer .zoom-ctl span{min-width:38px;font-size:11px}
   footer .sep, footer .spacer, footer .tip, footer #btnAuto, footer #btnClear, footer #btnSave, footer #btnLoad, footer #btnExport, footer #btnImport, footer #btnDmm, footer #btnClamp, footer #btnPhase, footer #btnIrt, footer .btn.tool{display:none}
@@ -1946,7 +1950,7 @@ body.cut-mode #cv{cursor:crosshair!important}
   #menubar{height:36px}
   .mb-ico{height:32px;width:34px}
   footer{min-height:44px;padding:4px 6px}
-  footer .btn, footer .btn.primary, footer #btnOff, footer #btnCut, footer #btnUndo, footer #btnRedo, footer #btnFit{min-height:36px;padding:5px 10px;font-size:12px}
+  footer .btn, footer .btn.primary, footer #btnOff, footer #btnWire, footer #btnCut, footer #btnUndo, footer #btnRedo, footer #btnFit{min-height:36px;padding:5px 10px;font-size:12px}
   #dmm{transform:scale(.72)}
   .gw{transform:scale(.74)}
   #v6ProPanel{transform:scale(.76)}
@@ -2372,7 +2376,7 @@ body.cut-mode #cv{cursor:crosshair!important}
 
     <!-- 手机端触控辅助条（桌面端隐藏） -->
     <div id="cutBar" class="mbar hidden"><span class="mbar-t">✂ 拆线模式</span><em>点导线或接线柱即可拆线，可连续拆</em><button id="cutExit" type="button">完成</button></div>
-    <div id="wireBar" class="mbar hidden"><span class="mbar-t" id="wireBarTxt">接线起点</span><button id="wireBarCancel" type="button">取消接线</button></div>
+    <div id="wireBar" class="mbar hidden"><span class="mbar-t" id="wireBarTxt">接线起点</span><button id="wireBarCancel" type="button">取消接线</button><button id="wireExit" type="button">完成</button></div>
 
     <!-- 手机端二次确认（防误触清空 / 覆盖接线） -->
     <div id="mConfirm" class="modal-mask hidden" role="alertdialog" aria-modal="true">
@@ -2390,6 +2394,7 @@ body.cut-mode #cv{cursor:crosshair!important}
   <footer>
     <button class="btn primary" id="btnOn">推 闸</button>
     <button class="btn" id="btnOff">拉 闸</button>
+    <button class="btn wire" id="btnWire" title="接线模式：只触发接线操作，不会拨动开关或操作元件">✏ 接线</button>
     <button class="btn cut" id="btnCut" title="拆线模式：点导线或接线柱上的导线直接拆除，可连续拆">✂ 拆线</button>
     <div class="sep"></div>
     <div class="gauge-pick">
@@ -6445,9 +6450,19 @@ cv.addEventListener('mousedown', e => {
   }
   const r = cv.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  // 接线模式 / 拆线模式：只允许点接线柱或拖空白平移，不拖动元件（防止接线时误移元件或误操作开关）
+  if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) {
+    dragState = { mode:'pan', sx0:sx, sy0:sy, vx0:VIEW.x, vy0:VIEW.y, moved:false };
+    return;
+  }
   if (pickTerminal(p)) return;                 // 点在端子上 → 走 click 接线逻辑
   const comp = pickComponent(p);
   if (comp) {
+    if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) {
+      hint('⚠ 推闸后元件位置已锁定 — 请先拉闸再移动');
+      dragState = null;
+      return;
+    }
     dragState = { mode:'comp', comp, x0:p.x, y0:p.y, lastX:p.x, lastY:p.y, moved:false };
   } else {
     dragState = { mode:'pan', sx0:sx, sy0:sy, vx0:VIEW.x, vy0:VIEW.y, moved:false };
@@ -6553,6 +6568,8 @@ cv.addEventListener('click', e => {
   const p = toWorld(e);
   // 拆线模式（手机端工具栏/底栏「拆线」按钮开启）：点导线或接线柱直接拆线
   if (typeof handleCutClick === 'function' && handleCutClick(e, p)) return;
+  // 接线模式（底栏/工具轨「接线」按钮开启）：只能点接线柱接线，不拨动开关 / 不操作元件（防误触）
+  if (typeof handleWireModeClick === 'function' && handleWireModeClick(e, p)) return;
   // 验电笔页 / 红外测温枪工作时：点击只用于瞄准测量，不触发接线 / 开关 / 选中（手机端防误触）
   if (typeof penOrIrtClick === 'function' && penOrIrtClick(e, p)) return;
   const tidFirst = pickTerminal(p);
@@ -6626,26 +6643,25 @@ cv.addEventListener('click', e => {
   }
   if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线'); return; }
 
-  // 已存在则删除
+  // 已存在导线：不再用接线点击顺手剪线（剪线统一走「拆线」模式，避免接线时误拆）
   const exist = SIM.wires.find(w =>
     (w.a === SIM.sel && w.b === tid) || (w.a === tid && w.b === SIM.sel));
   if (exist) {
-    removeWire(exist);
-    log('✂ 剪断 ' + shortName(exist.a) + ' — ' + shortName(exist.b), 'info');
-    hint('已剪断导线 #' + exist.id);
-  } else {
-    // 电压域校验：220V 和 12V 不能接在一起
-    if (!domCompatible(SIM.sel, tid)) {
-      warnHint('⛔ 电压域不同：' + DOMAINS[domOf(SIM.sel)].name + ' 不能接到 ' + DOMAINS[domOf(tid)].name);
-      log('⛔ 拒绝接线：' + shortName(SIM.sel) + '（' + DOMAINS[domOf(SIM.sel)].name + '）→ ' +
-          shortName(tid) + '（' + DOMAINS[domOf(tid)].name + '）', 'err');
-      SIM.sel = null;
-      return;
-    }
-    const nid = addWire(SIM.sel, tid);
-    log('＋ 接线 #' + nid + ' ' + shortName(SIM.sel) + ' — ' + shortName(tid) + ' · ' + SIM.gauge + 'mm²', 'info');
-    hint('已接线：' + shortName(SIM.sel) + ' — ' + shortName(tid));
+    hint('这两点之间已有导线 #' + exist.id + ' — 如需拆除请点底部「✂ 拆线」模式');
+    SIM.sel = null;
+    return;
   }
+  // 电压域校验：220V 和 12V 不能接在一起
+  if (!domCompatible(SIM.sel, tid)) {
+    warnHint('⛔ 电压域不同：' + DOMAINS[domOf(SIM.sel)].name + ' 不能接到 ' + DOMAINS[domOf(tid)].name);
+    log('⛔ 拒绝接线：' + shortName(SIM.sel) + '（' + DOMAINS[domOf(SIM.sel)].name + '）→ ' +
+        shortName(tid) + '（' + DOMAINS[domOf(tid)].name + '）', 'err');
+    SIM.sel = null;
+    return;
+  }
+  const nid = addWire(SIM.sel, tid);
+  log('＋ 接线 #' + nid + ' ' + shortName(SIM.sel) + ' — ' + shortName(tid) + ' · ' + SIM.gauge + 'mm²', 'info');
+  hint('已接线：' + shortName(SIM.sel) + ' — ' + shortName(tid));
   SIM.sel = null;
   SIM.dirty = true; invalidateDC();
   playSwitch();
@@ -6655,6 +6671,7 @@ cv.addEventListener('click', e => {
 cv.addEventListener('contextmenu', e => {
   e.preventDefault();
   if (DD.open) return;
+  if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) return;   // 接线/拆线模式下长按/右键不弹菜单
   const p = toWorld(e);
   showContextMenuAt(e, p);
 });
@@ -7098,6 +7115,8 @@ function compTerms(compId) {
 /* 拖动任意元件（电源/漏保/断路器/负载/开关/母线/独立端子） */
 function moveComp(comp, dx, dy) {
   if (!dx && !dy) return;
+  // 推闸带电后锁定元件位置，防止误触拖动（必须先拉闸）
+  if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) return;
   const bb = BUSBARS.indexOf(comp) >= 0 ? comp : null;
   const tb = TBLOCKS.indexOf(comp) >= 0 ? comp : null;
   if (bb) {
@@ -7395,6 +7414,7 @@ document.querySelectorAll('.lib-item').forEach(it => {
 function openPropPanel(comp, ev) { openDeviceDialog(comp); }
 function closePropPanel() { closeDeviceDialog(); }
 cv.addEventListener('dblclick', e => {
+  if (typeof MOB !== 'undefined' && (MOB.wire || MOB.cut)) return;   // 接线/拆线模式下不打开设备设置，防止干扰
   const p = toWorld(e);
   const comp = pickComponent(p);
   if (comp) { SIM.selComp = comp; openDeviceDialog(comp); }
@@ -18170,6 +18190,7 @@ function v5MenuIcon(kind) {
     redo:'M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z',
     del:'M19 4h-3.5l-1-1h-5l-1 1H5v2h14zM6 7v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7zm4 10H8V9h2zm4 0h-2V9h2z',
     cut:'M19 3L13 9l2 2l6-6zm0 18l-6-6l2-2l6 6zM9.64 7.64C9.87 7.14 10 6.59 10 6a4 4 0 0 0-8 0a4 4 0 0 0 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14a4 4 0 0 0 0 8a4 4 0 0 0 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h2v-2zM6 4a2 2 0 1 1 0 4a2 2 0 0 1 0-4m0 12a2 2 0 1 1 0 4a2 2 0 0 1 0-4',
+    wire:'M4 17h4v-2H4zm0-4h7v-2H4zm0-4h10V7H4zm12.5 10L13 15.5l1.4-1.4l2.1 2.1l5.6-5.6L23.5 12z',
     auto:'M7 5h10v2H7zm0 4h10v2H7zm0 4h7v2H7z',
     clear:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
     fit:'M4 8V4h4V2H2v6zm0 8H2v6h6v-2H4zm16 4h-4v2h6v-6h-2zM16 4h4v4h2V2h-6z',
@@ -18215,6 +18236,7 @@ function v5MenuDefs() {
     { id:'edit', label:'编辑', rows:[
       { icon:'undo', label:'撤销', key:'Ctrl+Z', dis:!canUndo(), fn:undoV5 },
       { icon:'redo', label:'重做', key:'Ctrl+Y', dis:!canRedo(), fn:redoV5 },
+      { icon:'wire', label:'接线模式（只接线，不操作元件）', key:'W', fn:() => { if (typeof toggleWireMode === 'function') toggleWireMode(); } },
       { icon:'cut', label:'拆线模式（点导线 / 接线柱拆线）', key:'X', fn:() => { if (typeof toggleCutMode === 'function') toggleCutMode(); } },
       '-',
       { icon:'auto', label:'套用标准接线', fn:() => document.getElementById('btnAuto').click() },
@@ -18754,8 +18776,8 @@ const V5_HELP = {
     '<h3>🧭 基本流程</h3>' +
     '<div class="help-card"><b>1. 选元件</b> — 左侧工具轨点【元件库】或按 <kbd>L</kbd>，从 111 个元件里搜索 / 分类筛选；点一下即落到画布空位。<br>' +
     '<b>2. 接线</b> — 先点一个接线柱（起点高亮），再点另一个接线柱；同一对端子再点一次 = 删除导线。交叉电压域（220V ↔ 12V ↔ 36V）会被拒绝。<br>' +
-    '<b>2.5 拆线（手机友好）</b> — 点底部 / 工具栏【拆线】进入拆线模式（快捷键 <kbd>X</kbd>）：点导线或接线柱上的导线即可拆除，可连续拆多根，点「完成」退出；拆线可撤销。也可右键导线 →「剪断导线」。<br>' +
-    '<b>3. 推闸</b> — 点底部【推 闸】或按 <kbd>空格</kbd>；带电后严禁再接线（会被拦下并报警告）。<br>' +
+    '<b>2.5 接线模式 / 拆线模式</b> — 【接线】模式（快捷键 <kbd>W</kbd>）只响应接线柱接线，不会拨动开关或操作元件；【拆线】模式（快捷键 <kbd>X</kbd>）点导线或接线柱上的导线拆除，可连续拆；点「完成」或 Esc 退出，均可撤销。同两点已有导线时接线点击不会自动拆线，请用拆线模式；也可右键导线 →「剪断导线」。<br>' +
+    '<b>3. 推闸</b> — 点底部【推 闸】或按 <kbd>空格</kbd>；推闸带电后元件位置锁定不可拖动（先拉闸再移动），带电后严禁再接线（会被拦下并报警告）。<br>' +
     '<b>4. 测量</b> — 底部 4 种仪表 + 右侧实时检查器；<b>双击元件</b>打开设备设置（参数 / 接线触点 / 运行状态）。</div>' +
     '<h3>🖱 画布操作</h3>' +
     '<div class="help-grid">' +
@@ -22788,10 +22810,10 @@ function v7SchPinClick(tid) {
   const exist = SIM.wires.find(w => (w.a === SIM.sel && w.b === tid) || (w.a === tid && w.b === SIM.sel));
   try { historyTickV5(); } catch (e0) {}
   if (exist) {
-    removeWire(exist);
-    try { pushUndoSnap('剪断导线'); } catch (e0) {}
-    log('✂ 剪断 ' + shortName(exist.a) + ' — ' + shortName(exist.b), 'info');
-    hint('已剪断导线 #' + exist.id);
+    // 原理图里也不再用“同两点再点一次”顺手剪线：统一点选导线后按「✂ 删除选中导线」
+    hint('这两点之间已有导线 #' + exist.id + ' — 点导线选中后按「✂ 删除选中导线」拆除');
+    SIM.sel = null; V7.schSig = ''; v7RenderSchematic();
+    return;
   } else {
     if (!domCompatible(SIM.sel, tid)) {
       warnHint('⛔ 电压域不同：' + DOMAINS[domOf(SIM.sel)].name + ' 不能接到 ' + DOMAINS[domOf(tid)].name);
@@ -22988,6 +23010,7 @@ function v7MqMove(e) {
   const p = { x: (e.clientX - r.left - VIEW.x) / VIEW.scale, y: (e.clientY - r.top - VIEW.y) / VIEW.scale };
   if (d.mode === 'box') { d.x1 = p.x; d.y1 = p.y; }
   else if (d.mode === 'move') {
+    if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) { hint('⚠ 推闸后元件位置已锁定 — 请先拉闸再移动'); return; }
     const dx = p.x - d.lastX, dy = p.y - d.lastY;
     if (Math.abs(p.x - d.x0) + Math.abs(p.y - d.y0) > 5) d.moved = true;
     if (d.moved && !d._snap) { d._snap = true; try { historyTickV5(); } catch (e0) {} }
@@ -24743,7 +24766,7 @@ window.__solve = solveCircuit;
    · 少用软键盘：数值输入自动 inputmode，聚焦时滚入可视区
    · 返回键：先关闭浮层 / 退出拆线 / 取消选中，再按一次返回退出
    ══════════════════════════════════════════════════════════════════════════ */
-var MOB = { cut: false, bypass: false };
+var MOB = { cut: false, wire: false, bypass: false };
 function mobCoarse() {
   return (window.matchMedia && matchMedia('(pointer:coarse)').matches) ||
     (navigator.maxTouchPoints && Math.min(screen.width, screen.height) <= 900);
@@ -24972,65 +24995,156 @@ function handleCutClick(e, p) {
 function setCutMode(on) {
   on = !!on;
   if (MOB.cut === on) return;
+  if (on && MOB.wire) setWireMode(false);
   MOB.cut = on;
-  if (on) { try { closeCtxMenu(); } catch (e) {} SIM.sel = null; try { closeSceneMenu(); } catch (e) {} }
+  if (on) {
+    try { closeCtxMenu(); } catch (e) {}
+    try { closeSceneMenu(); } catch (e) {}
+    try { if (typeof V7 !== 'undefined' && V7) { if (V7.schOpen) v7ToggleSchematic(false); if (V7.marqueeOn) v7ToggleMarquee(false); } } catch (e) {}
+    SIM.sel = null;
+  }
   try { document.body.classList.toggle('cut-mode', on); } catch (e) {}
   var b = document.getElementById('btnCut'); if (b) b.classList.toggle('on', on);
   var rb = document.querySelector('.rail-btn[data-rail="cut"]'); if (rb) rb.classList.toggle('on', on);
   var bar = document.getElementById('cutBar'); if (bar) bar.classList.toggle('hidden', !on);
-  var wb = document.getElementById('wireBar'); if (wb && on) wb.classList.add('hidden');
+  syncWireBarNow();
   if (on) {
     hint('拆线模式：点导线或接线柱上的导线直接拆除（可连续拆）');
     try { log('✂ 进入拆线模式', 'info'); } catch (e) {}
   } else {
     SIM.hoverWire = null;
-    hint('已退出拆线模式 · 正常接线');
+    hint('已退出拆线模式 · 恢复正常操作');
   }
 }
 function toggleCutMode() { setCutMode(!MOB.cut); }
+
+/* ── 接线模式：只允许点接线柱接线，不拨动开关 / 不操作元件 / 不拖元件 ── */
+function handleWireModeClick(e, p) {
+  if (!MOB.wire) return false;
+  if (SIM.live || (typeof isLiveMain === 'function' && isLiveMain())) {
+    warnHint('⚠ 主闸还没拉下 — 带电接线会炸');
+    try { log('⚠ 试图带电接线，已被拦下（真实环境会要命）', 'err'); } catch (err) {}
+    return true;
+  }
+  var tid = (typeof pickTerminalMob === 'function') ? pickTerminalMob(p) : pickTerminal(p);
+  if (!tid) { hint('接线模式：请点击接线柱接线（点上方「完成」退出接线模式）'); return true; }
+  if (!SIM.sel) {
+    SIM.sel = tid; SIM.selComp = null;
+    try { playSwitch(); } catch (err) {}
+    hint('接线起点：' + termName(tid) + ' — 再点目标接线柱（同一点再点 = 取消）');
+    return true;
+  }
+  if (SIM.sel === tid) { SIM.sel = null; hint('已取消接线起点'); return true; }
+  var exist = SIM.wires.find(function (w) { return (w.a === SIM.sel && w.b === tid) || (w.a === tid && w.b === SIM.sel); });
+  if (exist) {
+    hint('这两点之间已有导线 #' + exist.id + ' — 如需拆线请切到「✂ 拆线」模式');
+    SIM.sel = null;
+    return true;
+  }
+  if (typeof domCompatible === 'function' && !domCompatible(SIM.sel, tid)) {
+    warnHint('⛔ 电压域不同：' + DOMAINS[domOf(SIM.sel)].name + ' 不能接到 ' + DOMAINS[domOf(tid)].name);
+    try { log('⛔ 拒绝接线：' + shortName(SIM.sel) + ' → ' + shortName(tid) + '（电压域不同）', 'err'); } catch (err) {}
+    SIM.sel = null;
+    return true;
+  }
+  try { if (typeof historyTickV5 === 'function') historyTickV5(); } catch (e0) {}
+  var nid = addWire(SIM.sel, tid);
+  try { if (typeof pushUndoSnap === 'function') pushUndoSnap('接线'); } catch (e0) {}
+  try { log('＋ 接线 #' + nid + ' ' + shortName(SIM.sel) + ' — ' + shortName(tid) + ' · ' + SIM.gauge + 'mm²', 'info'); } catch (err) {}
+  hint('已接线：' + shortName(SIM.sel) + ' — ' + shortName(tid));
+  SIM.sel = null; SIM.dirty = true;
+  try { invalidateDC(); } catch (err) {}
+  try { playSwitch(); } catch (err) {}
+  try { if (typeof refreshDialogAfterAction === 'function') refreshDialogAfterAction(); } catch (err) {}
+  return true;
+}
+function setWireMode(on) {
+  on = !!on;
+  if (MOB.wire === on) return;
+  if (on && MOB.cut) setCutMode(false);
+  MOB.wire = on;
+  if (on) {
+    try { closeCtxMenu(); } catch (e) {}
+    try { closeSceneMenu(); } catch (e) {}
+    try { if (typeof V7 !== 'undefined' && V7) { if (V7.schOpen) v7ToggleSchematic(false); if (V7.marqueeOn) v7ToggleMarquee(false); } } catch (e) {}
+    SIM.sel = null; SIM.selComp = null;
+  }
+  try { document.body.classList.toggle('wire-mode', on); } catch (e) {}
+  var b = document.getElementById('btnWire'); if (b) b.classList.toggle('on', on);
+  var rb = document.querySelector('.rail-btn[data-rail="wire"]'); if (rb) rb.classList.toggle('on', on);
+  syncWireBarNow();
+  if (on) {
+    hint('接线模式：只点击接线柱接线 · 不会拨动开关或操作元件');
+    try { log('✏ 进入接线模式（只能接线，不操作元件）', 'info'); } catch (e) {}
+  } else {
+    SIM.sel = null;
+    hint('已退出接线模式 · 恢复正常操作');
+  }
+}
+function toggleWireMode() { setWireMode(!MOB.wire); }
+function syncWireBarNow() {
+  var wb = document.getElementById('wireBar'); if (!wb) return;
+  var hasSel = !!(SIM.sel && T[SIM.sel]);
+  var show = !MOB.cut && (MOB.wire || hasSel);
+  wb.classList.toggle('hidden', !show);
+  var exitB = document.getElementById('wireExit'); if (exitB) exitB.style.display = MOB.wire ? '' : 'none';
+  var cancelB = document.getElementById('wireBarCancel'); if (cancelB) cancelB.style.display = hasSel ? '' : 'none';
+  if (!show) return;
+  var txt = document.getElementById('wireBarTxt');
+  if (!txt) return;
+  if (hasSel) {
+    var n = 0;
+    for (var i = 0; i < SIM.wires.length; i++) if (SIM.wires[i].a === SIM.sel || SIM.wires[i].b === SIM.sel) n++;
+    txt.textContent = (MOB.wire ? '✏ 接线模式 · 起点：' : '接线起点：') + termName(SIM.sel) +
+      (n ? '（已有 ' + n + ' 根线）' : ' → 点目标接线柱');
+  } else {
+    txt.textContent = '✏ 接线模式：点接线柱开始接线（不会触发开关 / 元件）';
+  }
+}
 
 (function initMobileCutUI() {
   var btn = document.getElementById('btnCut');
   if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); toggleCutMode(); });
   var exit = document.getElementById('cutExit');
   if (exit) exit.addEventListener('click', function () { setCutMode(false); });
+  var wbtn = document.getElementById('btnWire');
+  if (wbtn) wbtn.addEventListener('click', function (e) { e.preventDefault(); toggleWireMode(); });
+  var wexit = document.getElementById('wireExit');
+  if (wexit) wexit.addEventListener('click', function () { setWireMode(false); });
   var wc = document.getElementById('wireBarCancel');
   if (wc) wc.addEventListener('click', function () { SIM.sel = null; hint('已取消接线'); });
-  // 工具轨加「拆线」按钮（放在重做下面）
+  // 工具轨加「接线」「拆线」按钮（放在重做下面，接线在前）
   try {
     var rail = document.getElementById('toolRail');
+    if (rail && !rail.querySelector('.rail-btn[data-rail="wire"]')) {
+      var wb2 = document.createElement('button');
+      wb2.className = 'rail-btn'; wb2.dataset.rail = 'wire'; wb2.dataset.tip = '接线模式（只能接线，不操作元件）';
+      wb2.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + v5MenuIcon('wire') + '"/></svg>';
+      var redo0 = rail.querySelector('.rail-btn[data-rail="redo"]');
+      if (redo0 && redo0.parentNode === rail) rail.insertBefore(wb2, redo0.nextSibling); else rail.appendChild(wb2);
+      wb2.addEventListener('click', function () { toggleWireMode(); });
+    }
     if (rail && !rail.querySelector('.rail-btn[data-rail="cut"]')) {
       var rb = document.createElement('button');
       rb.className = 'rail-btn'; rb.dataset.rail = 'cut'; rb.dataset.tip = '拆线模式（点导线 / 接线柱拆线）';
       rb.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + v5MenuIcon('cut') + '"/></svg>';
-      var redo = rail.querySelector('.rail-btn[data-rail="redo"]');
-      if (redo && redo.parentNode === rail) rail.insertBefore(rb, redo.nextSibling); else rail.appendChild(rb);
+      var wireB = rail.querySelector('.rail-btn[data-rail="wire"]');
+      if (wireB && wireB.parentNode === rail) rail.insertBefore(rb, wireB.nextSibling); else rail.appendChild(rb);
       rb.addEventListener('click', function () { toggleCutMode(); });
     }
   } catch (e) {}
-  // 快捷键 X（输入框 / 对话框聚焦时不抢）
+  // 快捷键 W 接线模式 / X 拆线模式 / Esc 退出当前模式（输入框 / 对话框聚焦时不抢）
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     var tag = (e.target && e.target.tagName) || '';
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
     if (typeof DD !== 'undefined' && DD.open) return;
     if (e.key === 'x' || e.key === 'X') { e.preventDefault(); toggleCutMode(); }
-    if (e.key === 'Escape' && MOB.cut) { setCutMode(false); }
+    if (e.key === 'w' || e.key === 'W') { e.preventDefault(); toggleWireMode(); }
+    if (e.key === 'Escape') { if (MOB.cut) setCutMode(false); else if (MOB.wire) setWireMode(false); }
   });
-  // 接线起点辅助条
-  setInterval(function () {
-    var wb = document.getElementById('wireBar');
-    if (!wb) return;
-    var show = !!(MOB.cut === false && SIM.sel && T[SIM.sel]);
-    wb.classList.toggle('hidden', !show);
-    if (show) {
-      var txt = document.getElementById('wireBarTxt');
-      if (txt) {
-        var n = 0; for (var i = 0; i < SIM.wires.length; i++) if (SIM.wires[i].a === SIM.sel || SIM.wires[i].b === SIM.sel) n++;
-        txt.textContent = '接线起点：' + termName(SIM.sel) + (n ? '（已有 ' + n + ' 根线，接同一根可拆）' : '');
-      }
-    }
-  }, 120);
+  // 接线起点 / 接线模式辅助条
+  setInterval(syncWireBarNow, 120);
 })();
 
 /* ── 防误触二次确认 ── */
@@ -25222,7 +25336,7 @@ window.mobWithUndo = mobWithUndo;
   var rail = document.getElementById('toolRail'); if (!rail) return;
   document.documentElement.classList.add('m-more-ready');
   if (rail.querySelector('.rail-btn[data-rail="more"]')) return;
-  var keep = { lib: 1, insp: 1, undo: 1, redo: 1, cut: 1 };   // 适应屏幕在底栏也有入口，收进 More；保证 360 高屏可见 6 项
+  var keep = { lib: 1, insp: 1, wire: 1, cut: 1 };   // 高频模式入口保留在工具轨，其余（含撤销/重做/适应）走底栏或 More，保证 360 高屏首屏可见
   var rare = [];
   rail.querySelectorAll('.rail-btn').forEach(function (b) {
     var id = b.dataset.rail;
@@ -25299,9 +25413,9 @@ window.mobWithUndo = mobWithUndo;
     V5_HELP.ops =
       '<h3>🧭 基本流程（触屏）</h3>' +
       '<div class="help-card"><b>1. 选元件</b> — 点左侧工具轨最上面的「元件库」图标，选中元件后点画布空位放下（元件库会自动让出画布）。<br>' +
-      '<b>2. 接线</b> — 先点一个接线柱（出现「接线起点」提示条），再点另一个接线柱；同两个端子再点一次 = 拆线。点到空白不会取消起点，点提示条上的「取消接线」才取消。<br>' +
+      '<b>2. 接线</b> — 点底部「✏ 接线」进入接线模式（或直接点选接线柱）：先点一个接线柱（出现「接线起点」提示条），再点另一个接线柱完成接线。接线模式只能接线，不会拨动开关或操作元件；点顶部「完成」退出。同两个端子已有导线时不会自动拆线，会提示切到拆线模式。<br>' +
       '<b>3. 拆线</b> — 点底部「✂ 拆线」进入拆线模式：点导线，或点接线柱拆该柱上最新一根线，可连续拆；点顶部「完成」退出。拆错了点底部「↶」撤销。<br>' +
-      '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；带电后严禁接线（会被拦下并警告）。<br>' +
+      '<b>4. 推闸 / 拉闸</b> — 点底部「推 闸」「拉 闸」；推闸带电后元器件位置会被锁定不能移动，需先拉闸再移动；带电后严禁接线（会被拦下并警告）。<br>' +
       '<b>5. 测量</b> — 点工具轨「⋯ 更多」→ 万用表 / 钳形表 / 相序表 / 测温枪；选中元件后画布上方会出现状态与快捷按钮（设置 / 动作 / 删除）。</div>' +
       '<h3>👆 触屏手势</h3>' +
       '<div class="help-grid">' +
@@ -25310,6 +25424,7 @@ window.mobWithUndo = mobWithUndo;
         '<div class="help-row"><span class="hk"><kbd>双指捏合</kbd></span><span class="hv">缩放画布（同时可双指平移）；原理图/框选模式下同样可用</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>长按约 0.5 秒</kbd></span><span class="hv">相当于电脑右键：端子 / 导线 / 元件菜单</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>双击元件</kbd></span><span class="hv">打开设备设置（参数 / 接线 / 运行状态）</span></div>' +
+        '<div class="help-row"><span class="hk"><kbd>接线 / 拆线模式</kbd></span><span class="hv">接线模式只响应接线柱；拆线模式只拆线；互斥切换，都可点「完成」或返回键退出</span></div>' +
         '<div class="help-row"><span class="hk"><kbd>系统返回键</kbd></span><span class="hv">逐层关闭确认框 / 菜单 / 弹窗 / 拆线 / 仪表，最后再按一次退出</span></div>' +
       '</div>' +
       '<h3>🧰 手机端专属</h3>' +
@@ -25380,6 +25495,7 @@ window.mobWithUndo = mobWithUndo;
     try { if (typeof V7 !== 'undefined' && V7.marqueeOn) { v7ToggleMarquee(false); return true; } } catch (e) {}
     try { if (typeof V6 !== 'undefined' && V6.settings && V6.settings.thermal) { v6ToggleThermal(false); return true; } } catch (e) {}
     try { if (MOB.cut) { setCutMode(false); return true; } } catch (e) {}
+    try { if (MOB.wire) { setWireMode(false); return true; } } catch (e) {}
     try { if (typeof DMM !== 'undefined' && DMM.open) { toggleDmm(false); return true; } } catch (e) {}
     try { for (var k = 0; k < 3; k++) { var key = ['clamp', 'phase', 'irt'][k]; if (V5_TOOLS[key] && V5_TOOLS[key].open) { toggleTool(key, false); return true; } } } catch (e) {}
     try { var lib = document.getElementById('library'); if (lib && lib.classList.contains('open')) { toggleLibrary(false); return true; } } catch (e) {}
