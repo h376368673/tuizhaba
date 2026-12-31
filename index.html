@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v7.1.1">
+<meta name="app-version" content="v7.2.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -840,7 +840,7 @@ header{
 
 /* ── 右侧实时检查器 ── */
 #inspector{
-  position:absolute;right:0;top:0;bottom:0;width:258px;z-index:31;display:flex;flex-direction:column;
+  position:absolute;right:0;top:0;bottom:0;width:258px;z-index:31;display:flex;flex-direction:column;min-height:0;
   background:linear-gradient(180deg,rgba(11,17,25,.975),rgba(8,12,18,.98));
   border-left:1px solid #1a2939;backdrop-filter:blur(12px);font-size:11.5px;
   transition:transform .18s ease,opacity .18s ease;box-shadow:-14px 0 40px -20px rgba(0,0,0,.9);
@@ -849,10 +849,11 @@ header{
 .ins-head{display:flex;align-items:center;gap:7px;padding:10px 12px 8px;border-bottom:1px solid #16222f;flex-shrink:0}
 .ins-head b{font-size:12.5px;color:#e2edf8;letter-spacing:.6px;font-weight:800}
 .ins-head .ins-sub{font-size:9.5px;color:#4d637a;font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px}
-.ins-close{margin-left:auto;width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:transparent;color:#60778f;cursor:pointer;font-size:14px;line-height:1;transition:all .12s}
+.ins-head .ins-check{height:26px;min-height:0;padding:0 8px;font-size:10.5px;border-radius:6px;flex-shrink:0;margin-left:auto}
+.ins-close{margin-left:0;width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:transparent;color:#60778f;cursor:pointer;font-size:14px;line-height:1;transition:all .12s}
 .ins-close:hover{background:#1b1810;border-color:#4d341a;color:#ffb454}
-.ins-body{flex:1;overflow-y:auto;padding:9px 10px 12px;display:flex;flex-direction:column;gap:8px}
-.ins-sec{background:linear-gradient(180deg,#0f1925 0%,#0b131c 100%);border:1px solid #1a2a3c;border-radius:9px;padding:8px 10px 9px;position:relative}
+.ins-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:9px 10px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.ins-sec{background:linear-gradient(180deg,#0f1925 0%,#0b131c 100%);border:1px solid #1a2a3c;border-radius:9px;padding:8px 10px 9px;position:relative;flex-shrink:0}
 .ins-sec-t{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#617a93;margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .ins-sec-t .tag{margin-left:auto;font-weight:700;letter-spacing:0;color:#7f96ad;font-size:10px;font-family:ui-monospace,Consolas,monospace}
 .ins-kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2.5px 0;color:#869bb1}
@@ -879,8 +880,6 @@ header{
 .ins-load b{font-family:ui-monospace,Consolas,monospace;color:#bfe9d4;font-weight:700;white-space:nowrap}
 .ins-load .bar{width:38px;height:4px;border-radius:2px;background:#142233;overflow:hidden;flex-shrink:0}
 .ins-load .bar i{display:block;height:100%;background:linear-gradient(90deg,#2ccf86,#7cf0bc);border-radius:2px}
-.ins-foot{padding:8px 10px;border-top:1px solid #16222f;display:flex;gap:6px;flex-shrink:0}
-.ins-foot .ins-btn{flex:1;text-align:center}
 
 /* ── 选中元件浮动快捷条 ── */
 .quickbar{
@@ -1246,7 +1245,6 @@ html[data-ui="light"] .ins-load{color:var(--lt-dim)}
 html[data-ui="light"] .ins-load b{color:var(--lt-ok)}
 html[data-ui="light"] .ins-load .bar{background:#dbe3eb}
 html[data-ui="light"] .ins-load .bar i{background:linear-gradient(90deg,#20a86a,#5fd39a)}
-html[data-ui="light"] .ins-foot{border-top-color:var(--lt-line)}
 html[data-ui="light"] .ins-body::-webkit-scrollbar-thumb{background:#c3cfda}
 
 /* 浮动快捷条 */
@@ -2271,9 +2269,6 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   #toolRail{gap:3px!important}
   /* 学院：整块滚动，避免右侧课程列表只剩 60px */
   #v6AcaInner{overflow-y:auto!important;min-height:0!important}
-  #v6AcaInner .v6-aca{flex:none!important;min-height:0!important}
-  #v6AcaInner .v6-aca-left{max-height:58px!important;position:sticky;top:0;z-index:2;background:var(--v6-bg)}
-  #v6AcaInner .v6-aca-right{overflow:visible!important;flex:none!important}
   #v6Academy .v6-foot .v6-hint{display:none!important}
   #v6Academy .v6-aca-hero{padding:4px 8px!important;gap:4px 8px!important}
   #v6Academy .v6-dlg-academy{height:96%!important}
@@ -2296,19 +2291,24 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   #mbToggle:active{background:#1f2a38}
   .brand .ver{display:none!important}
   /* 菜单栏 → 左侧滑出抽屉（固定定位脱离文档流） */
-  #menubar{position:fixed;left:env(safe-area-inset-left,0px);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:min(320px,calc(86vw - env(safe-area-inset-left,0px)));height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 14px;overflow-y:auto;z-index:110;background:linear-gradient(180deg,#0e1621,#0a1017);border-right:1px solid #1c2a3b;border-bottom:none;box-shadow:12px 0 36px rgba(0,0,0,.72);transform:translateX(-105%);visibility:hidden;transition:transform .18s ease;-webkit-overflow-scrolling:touch}
+  #menubar{position:fixed;left:env(safe-area-inset-left,0px);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:min(320px,calc(86vw - env(safe-area-inset-left,0px)));height:auto;display:grid!important;grid-template-columns:88px minmax(0,1fr);grid-template-rows:repeat(7,minmax(0,42px)) minmax(0,1fr);align-content:start;align-items:stretch;gap:0;padding:0;overflow:hidden;z-index:110;background:linear-gradient(180deg,#0e1621,#0a1017);border-right:1px solid #1c2a3b;border-bottom:none;box-shadow:12px 0 36px rgba(0,0,0,.72);transform:translateX(-105%);visibility:hidden;transition:transform .18s ease}
   body.mb-drawer-open #menubar{transform:none;visibility:visible}
-  #menubar .mb-item{display:block!important;margin:0!important;padding:0!important;min-width:0!important;border-radius:8px}
-  #menubar .mb-title{width:100%;justify-content:flex-start;padding:0 10px;height:42px;gap:6px;font-size:13.5px;align-self:auto;flex:none}
-  #menubar .mb-caret{display:inline-block!important;margin-left:auto;font-size:10px;transition:transform .15s}
-  #menubar .mb-item.open .mb-caret{transform:rotate(180deg)}
+  /* 第31轮：双栏抽屉（左列分类、右列功能），display:contents 拆列不改 DOM；固定行结构保证左列 7 行稳定 */
+  #menubar .mb-item{display:contents!important;margin:0!important;padding:0!important;border-radius:0!important;min-width:0!important}
+  #menubar .mb-title{grid-column:1;width:100%;height:100%;min-height:0;justify-content:flex-start;padding:0 7px;gap:4px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0;border-right:1px solid #1c2a3b;border-bottom:1px solid #16222f;background:transparent;color:#93a7bc;display:flex;align-items:center;align-self:auto;flex:none}
+  #menubar .mb-title .mb-caret{display:none!important}
+  #menubar .mb-title:hover{color:#f2f7fc;background:rgba(255,255,255,.04)}
+  #menubar .mb-item.open .mb-title{background:linear-gradient(90deg,rgba(255,170,60,.16),rgba(255,170,60,.04));color:#ffc266;box-shadow:inset 3px 0 0 #ffb454}
   #menubar .mb-item.open::after{display:none!important}
-  /* 抽屉内二级菜单改为静态手风琴 */
-  #menubar .mb-menu{position:static!important;display:none!important;min-width:0!important;max-width:none!important;width:auto!important;max-height:none!important;overflow:visible!important;border:none!important;background:transparent!important;box-shadow:none!important;padding:0 0 6px 8px!important;border-radius:0!important;backdrop-filter:none!important}
+  #menubar .mb-menu{grid-column:2;grid-row:1 / -1;display:none!important;position:static!important;min-width:0!important;max-width:none!important;width:auto!important;height:100%;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0!important;padding:8px 6px!important;border:none!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;animation:none!important}
   #menubar .mb-item.open .mb-menu{display:block!important;animation:none!important}
   #menubar .mb-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 4px!important}
   #menubar .mb-row{min-height:38px;padding:6px 8px;font-size:12.5px}
   #menubar .mb-grid .mb-row{min-height:38px;gap:4px;padding:6px 5px;font-size:12px}
+  html[data-ui="light"] #menubar{background:linear-gradient(180deg,#f7fafc,#eef3f8);border-right-color:var(--lt-line)}
+  html[data-ui="light"] #menubar .mb-title{color:var(--lt-dim);border-right-color:var(--lt-line);border-bottom-color:var(--lt-line2);background:transparent}
+  html[data-ui="light"] #menubar .mb-title:hover{color:var(--lt-ink);background:var(--lt-hover)}
+  html[data-ui="light"] #menubar .mb-item.open .mb-title{background:var(--lt-accent-bg);color:var(--lt-accent);box-shadow:inset 3px 0 0 var(--lt-accent)}
   /* 第 25 轮：720 宽顶栏回收余量 */
   #mbToggle{width:32px;position:relative}
   #mbToggle::after{content:'';position:absolute;inset:-6px}
@@ -2332,6 +2332,57 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   .v6-modal{align-items:stretch!important;justify-content:flex-end!important}
   .v6-modal .v6-dialog{width:min(560px,86vw)!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:14px 0 0 14px!important}
   #v6Academy .v6-dlg-academy,#v7Studio .v7-dlg-studio,#v6Slots .v6-dlg-slots,#v6WireList .v6-dlg-wirelist,#v6Analysis .v6-dlg-analysis,#v7Master .v7-dlg-master{width:min(560px,86vw)!important;height:100%!important;max-height:100%!important}
+  /* 第31轮：检查器去掉底部重复按钮后，短横屏头部/主体再略收紧，主体可滚到底 */
+  #inspector .ins-head{padding:7px 10px}
+  #inspector .ins-body{padding:7px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  /* 第31轮：成长学院横屏 → 左侧二级标签 + 章节左栏 + 右侧独立滚动内容 */
+  #v6Academy .v6-dlg-academy{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;overflow:hidden!important}
+  #v6Academy .v6-head{grid-column:1/-1!important;grid-row:1!important;padding:7px 10px!important;gap:8px!important;min-height:0}
+  #v6Academy .v6-head .v6-sub{display:none!important}
+  #v6Academy .v6-head .v6-title .v6-tag{display:none!important}
+  #v6Academy .v6-head .v6-hico{width:30px!important;height:30px!important;font-size:15px!important;border-radius:8px!important}
+  #v6Academy .v6-head .v6-title{font-size:14px!important}
+  #v6Academy .v6-head .v6-x{width:34px!important;height:34px!important;font-size:19px!important}
+  #v6Academy .v6-tabs{grid-column:1!important;grid-row:2 / span 2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:8px 6px!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--v6-line2)!important;border-bottom:none!important;background:var(--v6-bg2)!important;flex-shrink:0}
+  #v6Academy .v6-tab{white-space:normal!important;text-align:left!important;width:100%!important;min-height:40px!important;padding:7px!important;font-size:11px!important;line-height:1.3!important;border:1px solid transparent!important;border-radius:8px!important;display:flex!important;align-items:center!important;gap:4px!important;background:transparent!important;color:var(--v6-dim)!important;flex-shrink:0}
+  #v6Academy .v6-tab:hover{color:var(--v6-ink)!important}
+  #v6Academy .v6-tab.active{background:var(--v6-accbg)!important;border-color:var(--v6-accline)!important;color:var(--v6-acc)!important}
+  #v6Academy #v6AcaHero{grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+  #v6Academy .v6-aca-hero{padding:5px 8px!important;gap:3px 6px!important;flex-wrap:nowrap!important;min-width:0!important;overflow:hidden!important}
+  #v6Academy .v6-aca-rank{font-size:12px!important}
+  #v6Academy .v6-aca-badges{display:none!important}
+  #v6Academy .v6-aca-xp{min-width:0!important}
+  #v6Academy .v6-xpbar{height:5px!important}
+  #v6Academy .v6-aca-xptxt{font-size:9.5px!important;margin-top:2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  #v6Academy #v6AcaInner{grid-column:2!important;grid-row:3!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+  #v6Academy #v6AcaInner > div{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px!important}
+  #v6Academy #v6AcaInner > .v6-aca{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:0!important;gap:0!important}
+  #v6Academy #v6AcaInner .v6-aca-left{width:132px!important;max-width:132px!important;height:100%!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;flex-shrink:0!important;border-right:1px solid var(--v6-line2)!important;border-bottom:none!important;padding:5px!important;gap:4px!important;position:static!important;background:transparent!important}
+  #v6Academy #v6AcaInner .v6-aca-left > *{flex:0 0 auto}
+  #v6Academy #v6AcaInner .v6-aca-left > div:not(.v6-lv):first-child{padding:0 0 4px!important}
+  #v6Academy #v6AcaInner .v6-lv{padding:6px!important;gap:6px!important;border-radius:8px!important}
+  #v6Academy #v6AcaInner .v6-lv .lv-n{width:24px!important;height:24px!important;font-size:10px!important;border-radius:7px!important}
+  #v6Academy #v6AcaInner .v6-lv .lv-name{font-size:11.5px!important}
+  #v6Academy #v6AcaInner .v6-lv .lv-meta{font-size:8.5px!important}
+  #v6Academy #v6AcaInner .v6-lv .lv-pct{display:none!important}
+  #v6Academy #v6AcaPackSel{font-size:10px!important;padding:4px 5px!important;min-height:0!important}
+  #v6Academy #v6AcaInner .v6-aca-right{flex:1 1 auto!important;min-width:0!important;height:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:7px 8px 10px!important}
+  #v6Academy .v6-lv-head{gap:6px!important;margin-bottom:8px!important}
+  #v6Academy .v6-lv-head h3{font-size:14px!important}
+  #v6Academy .v6-lv-head p{font-size:10.5px!important;line-height:1.5!important}
+  #v6Academy .v6-lv-head .v6-lv-badge{font-size:9px!important;padding:2px 6px!important}
+  #v6Academy .v6-lcard{flex-wrap:wrap!important;gap:5px 8px!important;padding:7px 8px!important;margin-bottom:6px!important}
+  #v6Academy .v6-lcard .lc-main{flex:1 1 130px!important;min-width:0!important}
+  #v6Academy .v6-lcard .lc-title{font-size:11.5px!important;gap:4px!important}
+  #v6Academy .v6-lcard .lc-desc{font-size:10px!important;line-height:1.45!important;white-space:normal!important;overflow:visible!important;word-break:break-word}
+  #v6Academy .v6-lcard .v6-stars{display:none!important}
+  #v6Academy .v6-lcard .v6-btn{min-height:32px!important;padding:5px 9px!important;font-size:11px!important;margin-left:auto!important}
+  #v6Academy .v6-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #v6Academy .v6-foot{grid-column:1/-1!important;grid-row:4!important;padding:6px 8px!important;gap:6px!important;min-height:0}
+  #v6Academy .v6-foot .v6-hint{display:none!important}
+  #v6Academy .v6-foot .v6-btn{min-height:32px!important;padding:5px 9px!important;font-size:11px!important}
+  #v6Academy #v6AcaFree{max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #v6Academy #v6AcaCloseBtn{flex-shrink:0!important;margin-left:auto!important}
   /* 第 25 轮：软键盘弹出时恢复全宽（压过侧边面板宽度） */
   html.kbd-open #devModal .dev-dialog, html.kbd-open #helpModal .help-dialog,
   html.kbd-open .v6-modal .v6-dialog,
@@ -2340,6 +2391,9 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   html.kbd-open #v6Analysis .v6-dlg-analysis, html.kbd-open #v7Master .v7-dlg-master{
     width:100%!important;max-width:100%!important;border-radius:0!important;
   }
+  /* 第31轮：软键盘弹出时学院标签隐藏，取消 92px 左列，内容占满全宽 */
+  html.kbd-open #v6Academy .v6-dlg-academy{grid-template-columns:minmax(0,1fr)!important}
+  html.kbd-open #v6Academy .v6-head, html.kbd-open #v6Academy #v6AcaHero, html.kbd-open #v6Academy #v6AcaInner, html.kbd-open #v6Academy .v6-foot{grid-column:1 / -1!important}
 }
 </style>
 </head>
@@ -2354,7 +2408,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v7.1.1 Pro</em>
+      <em class="ver">v7.2.0 Pro</em>
     </div>
     <button id="mbToggle" type="button" title="菜单" aria-label="打开菜单">☰</button>
     <div class="scene-pick" id="scenePick">
@@ -2560,6 +2614,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
       <div class="ins-head">
         <span class="live-dot"></span><b>实时检查器</b>
         <span class="ins-sub" id="insSceneTag">SINGLE</span>
+        <button class="ins-btn ins-check" id="insBtnCheck" title="重新运行弱电三段自检并写入日志">自检</button>
         <button class="ins-close" id="insClose" title="收起检查器">×</button>
       </div>
       <div class="ins-body">
@@ -2572,11 +2627,6 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="ins-sec" id="insLoadSec"></div>
         <div class="ins-sec" id="insWarnSec"></div>
       </div>
-      <div class="ins-foot">
-        <button class="ins-btn pri" id="insBtnOn">推闸</button>
-        <button class="ins-btn" id="insBtnOff">拉闸</button>
-        <button class="ins-btn" id="insBtnCheck" title="重新运行弱电三段自检并写入日志">自检</button>
-      </div>
     </aside>
 
     <!-- 选中元件浮动快捷条 -->
@@ -2588,7 +2638,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.1.1</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.2.0</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -13396,7 +13446,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v7.1.1 · 桌面版';
+  if (verEl) verEl.textContent = 'v7.2.0 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -18652,11 +18702,34 @@ function isMbSideMode() {
     return !!(window.matchMedia && matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:520px)').matches && (!window.innerHeight || window.innerHeight <= 520));
   } catch (e) { return false; }
 }
+function activateMbSideItem(el, item) {
+  if (!el || !item) return;
+  openMbDrawer();
+  el.querySelectorAll('.mb-item.open').forEach(x => {
+    if (x === item) return;
+    x.classList.remove('open');
+    const xt = x.querySelector('.mb-title'); if (xt) xt.setAttribute('aria-expanded', 'false');
+  });
+  item.classList.add('open');
+  const mt = item.querySelector('.mb-title'); if (mt) mt.setAttribute('aria-expanded', 'true');
+  el.dataset.mbLast = item.dataset.mb;
+  try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (er) {}
+}
 function openMbDrawer() {
   try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (e) {}
   updateMenubarState();
   document.body.classList.add('mb-drawer-open', 'mb-open');
   var bd = document.getElementById('mbBackdrop'); if (bd) bd.classList.add('open');
+  if (isMbSideMode()) {
+    var el = document.getElementById('menubar');
+    if (el && !el.querySelector('.mb-item.open')) {
+      var pick = el.querySelector('.mb-item[data-mb="' + (el.dataset.mbLast || '') + '"]') || el.querySelector('.mb-item');
+      if (pick) {
+        pick.classList.add('open');
+        var pt = pick.querySelector('.mb-title'); if (pt) pt.setAttribute('aria-expanded', 'true');
+      }
+    }
+  }
 }
 function buildMenubar() {
   const el = document.getElementById('menubar'); if (!el) return;
@@ -18683,7 +18756,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v7.1.1 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v7.2.0 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   let bd = document.getElementById('mbBackdrop');
   if (!bd) { bd = document.createElement('div'); bd.id = 'mbBackdrop'; document.body.appendChild(bd); }
@@ -18700,18 +18773,8 @@ function buildMenubar() {
     item.addEventListener('click', e => {
       if (e.target.closest('.mb-menu')) return;
       e.stopPropagation();
+      if (isMbSideMode()) { activateMbSideItem(el, item); return; }
       const wasOpen = item.classList.contains('open');
-      if (isMbSideMode()) {
-        el.querySelectorAll('.mb-item.open').forEach(x => {
-          if (x === item) return;
-          x.classList.remove('open');
-          const xt = x.querySelector('.mb-title'); if (xt) xt.setAttribute('aria-expanded', 'false');
-        });
-        item.classList.toggle('open', !wasOpen);
-        const mt = item.querySelector('.mb-title'); if (mt) mt.setAttribute('aria-expanded', wasOpen ? 'false' : 'true');
-        if (!wasOpen) { try { if (typeof closeSceneMenu === 'function') closeSceneMenu(); } catch (er) {} }
-        return;
-      }
       refreshMenubarOpen(wasOpen ? null : item.dataset.mb);
     });
     item.addEventListener('pointerenter', e => {
@@ -18724,13 +18787,19 @@ function buildMenubar() {
     if (t) t.addEventListener('keydown', e => {
       if (isMbSideMode() && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) e.stopPropagation();
       if (e.key === 'ArrowDown') {
-        e.preventDefault(); refreshMenubarOpen(item.dataset.mb);
+        e.preventDefault();
+        if (isMbSideMode()) activateMbSideItem(el, item); else refreshMenubarOpen(item.dataset.mb);
         const f = item.querySelector('.mb-row:not(.disabled)'); if (f) f.focus();
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        const isOpen = item.classList.contains('open');
-        refreshMenubarOpen(isOpen ? null : item.dataset.mb);
-        if (!isOpen) { const f = item.querySelector('.mb-row:not(.disabled)'); if (f) f.focus(); }
+        if (isMbSideMode()) {
+          activateMbSideItem(el, item);
+          const f = item.querySelector('.mb-row:not(.disabled)'); if (f) f.focus();
+        } else {
+          const isOpen = item.classList.contains('open');
+          refreshMenubarOpen(isOpen ? null : item.dataset.mb);
+          if (!isOpen) { const f = item.querySelector('.mb-row:not(.disabled)'); if (f) f.focus(); }
+        }
       }
     });
   });
@@ -18812,7 +18881,7 @@ function refreshMenubarOpen(openId) {
     openMbDrawer();
     el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
     const sit = el.querySelector('.mb-item[data-mb="' + openId + '"]');
-    if (sit) { sit.classList.add('open'); const t = sit.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'true'); }
+    if (sit) { sit.classList.add('open'); const t = sit.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'true'); el.dataset.mbLast = openId; }
     return;
   }
   updateMenubarState();
@@ -18833,8 +18902,12 @@ function refreshMenubarOpen(openId) {
 }
 function closeMenubar() {
   document.body.classList.remove('mb-drawer-open');
-  const el = document.getElementById('menubar'); if (!el) return;
-  el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
+  const el = document.getElementById('menubar');
+  if (el) {
+    const op = el.querySelector('.mb-item.open');
+    if (op && op.dataset.mb) el.dataset.mbLast = op.dataset.mb;
+    el.querySelectorAll('.mb-item.open').forEach(x => { x.classList.remove('open'); const t = x.querySelector('.mb-title'); if (t) t.setAttribute('aria-expanded', 'false'); });
+  }
   document.body.classList.remove('mb-open');
   const bd = document.getElementById('mbBackdrop'); if (bd) bd.classList.remove('open');
 }
@@ -19162,8 +19235,6 @@ function renderInspectorV5() {
       c2.fillText('—— 断电待机 · 推闸后显示 50Hz 正弦波 ——', W2 / 2, H2 / 2 - 7);
     }
   }
-  const onBtn = document.getElementById('insBtnOn'), offBtn = document.getElementById('insBtnOff');
-  if (onBtn) onBtn.disabled = SIM.live; if (offBtn) offBtn.disabled = !SIM.live;
 }
 function deleteSelectedV5() {
   const comp = SIM.selComp; if (!comp) return;
@@ -19184,8 +19255,6 @@ document.getElementById('inspector').addEventListener('click', e => {
   if (act === 'quick' && sel) { const qa = compQuickAction(sel); if (qa) { qa.fn(); invalidateDC(); pushUndoSnap('操作元件'); } }
 });
 document.getElementById('insClose').addEventListener('click', () => toggleInspector(false));
-document.getElementById('insBtnOn').addEventListener('click', () => document.getElementById('btnOn').click());
-document.getElementById('insBtnOff').addEventListener('click', () => document.getElementById('btnOff').click());
 document.getElementById('insBtnCheck').addEventListener('click', () => {
   if (typeof runSelfCheck === 'function') { runSelfCheck(); return; }
   if (!SIM.live) { hint('先推闸再运行弱电自检'); return; }
@@ -19396,7 +19465,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v7.1.1 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v7.2.0 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线（选起点 → 再点终点 = 接线，已有同两点导线时不重复接线），点导线选中后按「✂ 删除选中导线」/ Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -19421,7 +19490,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.1.1</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.2.0</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19606,7 +19675,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v7.1.1 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v7.2.0 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -22943,7 +23012,7 @@ function initV6() {
   window.addEventListener('keydown', v6CaptureKey, true);
   // 记录用户点击「推闸 / 拉闸」按钮的时间：短路瞬间跳闸后仍能判定“推闸”动作已完成
   document.addEventListener('click', e => {
-    const t = e.target && e.target.closest ? e.target.closest('#btnOn, #insBtnOn, #btnOff, #insBtnOff') : null;
+    const t = e.target && e.target.closest ? e.target.closest('#btnOn, #btnOff') : null;
     if (!t) return;
     if (V6_LIVE) V6_LIVE.pushClickAt = performance.now();
   }, true);
@@ -25042,7 +25111,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v7.1.1 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v7.2.0 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
