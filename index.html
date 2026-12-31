@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="推闸吧">
-<meta name="app-version" content="v7.2.1">
+<meta name="app-version" content="v7.2.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>推闸吧 · 电工接线模拟器 Pro</title>
@@ -2340,26 +2340,72 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   /* 遮罩：低于抽屉 110、高于顶栏 72 */
   #mbBackdrop.open{z-index:105;background:rgba(0,0,0,.46)}
 
-  /* 二级页面：居中弹窗 → 右侧整高侧边面板（左侧留画布/遮罩，点遮罩仍可关闭） */
-  #devModal,#helpModal{align-items:stretch!important;justify-content:flex-end!important}
-  #devModal .dev-dialog,#helpModal .help-dialog{width:min(560px,86vw)!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:12px 0 0 12px!important}
-  #devModal .dd-body,#helpModal .help-body{flex:1!important;min-height:0!important;max-height:none!important}
-  .v6-modal{align-items:stretch!important;justify-content:flex-end!important}
-  .v6-modal .v6-dialog{width:min(560px,86vw)!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:14px 0 0 14px!important}
-  #v6Academy .v6-dlg-academy,#v7Studio .v7-dlg-studio,#v6Slots .v6-dlg-slots,#v6WireList .v6-dlg-wirelist,#v6Analysis .v6-dlg-analysis,#v7Master .v7-dlg-master{width:min(560px,86vw)!important;height:100%!important;max-height:100%!important}
+  /* 第33轮：手机横屏二级窗口改居中近满屏 + 内部显示优化 + 窗口内按钮/视觉统一 */
+  #devModal,#helpModal{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);align-items:center!important;justify-content:center!important;padding:6px!important}
+  .v6-modal{align-items:center!important;justify-content:center!important;padding:6px!important}
+  #devModal .dev-dialog,#helpModal .help-dialog,.v6-modal .v6-dialog{width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;border-radius:14px!important}
+  #v6Academy .v6-dlg-academy,#v7Studio .v7-dlg-studio{width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important}
+  /* B. 通用头部 / 正文 / 底部 / 标签页 */
+  #devModal .dd-head,#helpModal .dd-head,.v6-modal .v6-head{padding:5px 12px!important;gap:8px!important;min-height:0!important}
+  #devModal .dd-title,#helpModal .dd-title,.v6-modal .v6-title{font-size:14px!important}
+  #devModal .dd-sub,#helpModal .dd-sub,.v6-modal .v6-sub{font-size:10.5px!important;margin-top:1px!important}
+  #devModal .dd-ico,#helpModal .dd-ico,.v6-modal .v6-hico{width:32px!important;height:32px!important;font-size:16px!important;border-radius:9px!important}
+  #devModal .dd-ico svg,#helpModal .dd-ico svg{width:18px!important;height:18px!important}
+  #devModal .dd-body,#helpModal .help-body,.v6-modal .v6-body{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;padding:8px 14px 10px!important}
+  #devModal .dd-foot,#helpModal .dd-foot,.v6-modal .v6-foot{padding:4px 12px!important;gap:8px!important;min-height:0!important;flex-wrap:nowrap!important}
+  #devModal .dd-foot>.dbtn,#helpModal .dd-foot>.dbtn,.v6-modal .v6-foot>.v6-btn,.v6-modal .v6-foot>label.v6-btn{flex-shrink:0!important}
+  #devModal .dd-foot .dd-hint,#helpModal .dd-foot .dd-hint,.v6-modal .v6-foot .v6-hint{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .v6-foot .v6-hint:not(#v6WireListSum){display:none!important}
+  .dd-tab,.help-tab,.v6-tab{height:36px!important;min-height:36px!important;padding:0 12px!important;font-size:12px!important;line-height:1.2!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+  .dd-tabs,.help-tabs{padding:0 8px!important;gap:2px!important}
+  /* C. 按钮与控件统一：主/次 36px、小按钮 34px、关闭 36×36、输入/下拉 36px */
+  #devModal .dbtn,#helpModal .dbtn,.v6-modal .v6-btn{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:12.5px!important;line-height:1!important;border-radius:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px;white-space:nowrap!important;flex-shrink:0}
+  .v6-modal .v6-btn.sm,#devModal .dbtn.sm{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:8px!important}
+  .v6-modal .v6-wcut,#v6WireList .v6-wcut{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;flex-shrink:0}
+  #devModal .dd-close,#helpModal .dd-close,.v6-modal .v6-x{width:36px!important;height:36px!important;min-width:36px!important;font-size:20px!important;border-radius:9px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;margin-left:auto!important;flex-shrink:0!important}
+  .v6-modal .v6-input:not(textarea),.v6-modal .v6-select:not(#v6AcaPackSel),#devModal .dd-body input:not([type=checkbox]):not([type=radio]):not([type=file]),#devModal .dd-body select{height:36px!important;min-height:36px!important;border-radius:8px!important}
+  .num-step .nstep-btn{width:36px!important;height:36px!important;min-height:36px!important;border-radius:8px!important}
+  /* D. 窗口内部利用宽度 */
+  .v6-modal .v6-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  .v6-modal .v6-card{padding:8px 10px!important}
+  .v6-modal .v6-2col{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .v6-modal .v6-table{width:100%!important}
+  .v6-modal .v6-table th,.v6-modal .v6-table td{padding:6px 8px!important}
+  .v6-modal .v6-table th{white-space:nowrap!important}
+  .v7-diag-item .da{flex-direction:row!important;align-items:center!important;align-self:flex-start!important;gap:6px!important}
+  .v7-diag-item .dc{min-width:0!important}
+  #v6Academy #v6AcaInner > div{padding:8px 12px 10px!important}
+  #v6Academy .v6-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  #v6Academy .v6-stat{padding:8px 10px!important}
+  #v6Academy .v6-stat .s-v{font-size:17px!important}
+  #v6Academy .v6-pack-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-bottom:8px!important}
+  #v6Academy .v6-pack-card{margin-bottom:0!important;min-width:0!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:7px 8px!important;padding:8px 10px!important}
+  #v6Academy .v6-pack-card .pc-main{flex:1 1 130px!important}
+  #v6Slots .v6-slot-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #v6Slots .v6-slot-row{margin-bottom:0!important;min-width:0!important;padding:7px 9px!important;gap:6px!important;align-items:center!important}
+  #v6Slots .v6-slot-row .v6-hico{width:30px!important;height:30px!important;font-size:15px!important}
+  #v6Slots .v6-slot-form{flex-wrap:nowrap!important;gap:7px!important;margin-bottom:8px!important}
+  #v6Slots .v6-slot-form .v6-input{min-width:0!important;flex:1 1 auto!important}
+  #v6Slots .v6-slot-form .v6-btn{flex-shrink:0!important}
+  #v6WireList .v6-wl-wrap{max-height:none!important}
+  #v6WireListSum{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+  #v7Studio .v7-st-body{overflow:hidden!important;padding:8px 14px 10px!important;display:flex!important;flex-direction:column!important}
+  #v7Studio .v7-st-wrap{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(220px,34%,252px)!important;grid-template-rows:minmax(0,1fr)!important;gap:12px!important;height:100%!important;flex:1 1 auto!important;min-height:0!important}
+  #v7Studio .v7-st-col,#v7Studio .v7-st-side{overflow-y:auto!important;height:auto!important;max-height:none!important;min-height:0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #v7Studio .v7-st-side{border-left:1px solid var(--v6-line2)!important;padding-left:12px!important;border-top:none!important;padding-top:0!important;margin-top:0!important}
   /* 第31轮：检查器去掉底部重复按钮后，短横屏头部/主体再略收紧，主体可滚到底 */
   #inspector .ins-head{padding:7px 10px}
   #inspector .ins-body{padding:7px 10px calc(10px + env(safe-area-inset-bottom,0px))}
   /* 第31轮：成长学院横屏 → 左侧二级标签 + 章节左栏 + 右侧独立滚动内容 */
   #v6Academy .v6-dlg-academy{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;overflow:hidden!important}
-  #v6Academy .v6-head{grid-column:1/-1!important;grid-row:1!important;padding:7px 10px!important;gap:8px!important;min-height:0}
+  #v6Academy .v6-head{grid-column:1/-1!important;grid-row:1!important;padding:5px 12px!important;gap:8px!important;min-height:0!important}
   #v6Academy .v6-head .v6-sub{display:none!important}
   #v6Academy .v6-head .v6-title .v6-tag{display:none!important}
-  #v6Academy .v6-head .v6-hico{width:30px!important;height:30px!important;font-size:15px!important;border-radius:8px!important}
+  #v6Academy .v6-head .v6-hico{width:32px!important;height:32px!important;font-size:16px!important;border-radius:9px!important}
   #v6Academy .v6-head .v6-title{font-size:14px!important}
-  #v6Academy .v6-head .v6-x{width:34px!important;height:34px!important;font-size:19px!important}
+  #v6Academy .v6-head .v6-x{width:36px!important;height:36px!important;min-width:36px!important;font-size:20px!important}
   #v6Academy .v6-tabs{grid-column:1!important;grid-row:2 / span 2!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:8px 6px!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--v6-line2)!important;border-bottom:none!important;background:var(--v6-bg2)!important;flex-shrink:0}
-  #v6Academy .v6-tab{white-space:normal!important;text-align:left!important;width:100%!important;min-height:40px!important;padding:7px!important;font-size:11px!important;line-height:1.3!important;border:1px solid transparent!important;border-radius:8px!important;display:flex!important;align-items:center!important;gap:4px!important;background:transparent!important;color:var(--v6-dim)!important;flex-shrink:0}
+  #v6Academy .v6-tab{white-space:normal!important;text-align:left!important;width:100%!important;height:auto!important;min-height:36px!important;padding:4px 6px!important;font-size:11px!important;line-height:1.25!important;border:1px solid transparent!important;border-radius:8px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;background:transparent!important;color:var(--v6-dim)!important;flex-shrink:0}
   #v6Academy .v6-tab:hover{color:var(--v6-ink)!important}
   #v6Academy .v6-tab.active{background:var(--v6-accbg)!important;border-color:var(--v6-accline)!important;color:var(--v6-acc)!important}
   #v6Academy #v6AcaHero{grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
@@ -2370,7 +2416,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   #v6Academy .v6-xpbar{height:5px!important}
   #v6Academy .v6-aca-xptxt{font-size:9.5px!important;margin-top:2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
   #v6Academy #v6AcaInner{grid-column:2!important;grid-row:3!important;display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
-  #v6Academy #v6AcaInner > div{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 10px 12px!important}
+  #v6Academy #v6AcaInner > div{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 12px 10px!important}
   #v6Academy #v6AcaInner > .v6-aca{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:0!important;gap:0!important}
   #v6Academy #v6AcaInner .v6-aca-left{width:132px!important;max-width:132px!important;height:100%!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;flex-direction:column!important;flex-shrink:0!important;border-right:1px solid var(--v6-line2)!important;border-bottom:none!important;padding:5px!important;gap:4px!important;position:static!important;background:transparent!important}
   #v6Academy #v6AcaInner .v6-aca-left > *{flex:0 0 auto}
@@ -2391,21 +2437,25 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
   #v6Academy .v6-lcard .lc-title{font-size:11.5px!important;gap:4px!important}
   #v6Academy .v6-lcard .lc-desc{font-size:10px!important;line-height:1.45!important;white-space:normal!important;overflow:visible!important;word-break:break-word}
   #v6Academy .v6-lcard .v6-stars{display:none!important}
-  #v6Academy .v6-lcard .v6-btn{min-height:32px!important;padding:5px 9px!important;font-size:11px!important;margin-left:auto!important}
-  #v6Academy .v6-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
-  #v6Academy .v6-foot{grid-column:1/-1!important;grid-row:4!important;padding:6px 8px!important;gap:6px!important;min-height:0}
+  #v6Academy .v6-lcard .v6-btn{height:34px!important;min-height:34px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:8px!important;margin-left:auto!important}
+  #v6Academy .v6-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  #v6Academy .v6-foot{grid-column:1/-1!important;grid-row:4!important;padding:4px 12px!important;gap:8px!important;min-height:0!important;flex-wrap:nowrap!important}
   #v6Academy .v6-foot .v6-hint{display:none!important}
-  #v6Academy .v6-foot .v6-btn{min-height:32px!important;padding:5px 9px!important;font-size:11px!important}
+  #v6Academy .v6-foot .v6-btn{height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:12.5px!important;border-radius:8px!important}
   #v6Academy #v6AcaFree{max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #v6Academy #v6AcaCloseBtn{flex-shrink:0!important;margin-left:auto!important}
-  /* 第 25 轮：软键盘弹出时恢复全宽（压过侧边面板宽度） */
-  html.kbd-open #devModal .dev-dialog, html.kbd-open #helpModal .help-dialog,
-  html.kbd-open .v6-modal .v6-dialog,
+  /* 第33轮：软键盘弹出时二级窗口全宽全高、单列滚动 */
+  html.kbd-open #devModal, html.kbd-open #helpModal, html.kbd-open .v6-modal{padding:0!important;align-items:flex-start!important;justify-content:flex-start!important}
+  html.kbd-open #devModal .dev-dialog, html.kbd-open #helpModal .help-dialog, html.kbd-open .v6-modal .v6-dialog,
   html.kbd-open #v6Academy .v6-dlg-academy, html.kbd-open #v7Studio .v7-dlg-studio,
   html.kbd-open #v6Slots .v6-dlg-slots, html.kbd-open #v6WireList .v6-dlg-wirelist,
   html.kbd-open #v6Analysis .v6-dlg-analysis, html.kbd-open #v7Master .v7-dlg-master{
-    width:100%!important;max-width:100%!important;border-radius:0!important;
+    width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;border-radius:0!important;
   }
+  html.kbd-open #v7Studio .v7-st-body{overflow-y:auto!important;display:block!important}
+  html.kbd-open #v7Studio .v7-st-wrap{display:block!important;height:auto!important}
+  html.kbd-open #v7Studio .v7-st-col, html.kbd-open #v7Studio .v7-st-side{overflow:visible!important;height:auto!important;max-height:none!important;border-left:none!important;padding-left:0!important}
+  html.kbd-open #v7Studio .v7-st-side{border-top:1px solid var(--v6-line2)!important;padding-top:8px!important;margin-top:8px!important}
   /* 第31轮：软键盘弹出时学院标签隐藏，取消 92px 左列，内容占满全宽 */
   html.kbd-open #v6Academy .v6-dlg-academy{grid-template-columns:minmax(0,1fr)!important}
   html.kbd-open #v6Academy .v6-head, html.kbd-open #v6Academy #v6AcaHero, html.kbd-open #v6Academy #v6AcaInner, html.kbd-open #v6Academy .v6-foot{grid-column:1 / -1!important}
@@ -2423,7 +2473,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <b>推闸吧</b>
         <span>电工接线模拟器</span>
       </div>
-      <em class="ver">v7.2.1 Pro</em>
+      <em class="ver">v7.2.2 Pro</em>
     </div>
     <button id="mbToggle" type="button" title="菜单" aria-label="打开菜单">☰</button>
     <div class="scene-pick" id="scenePick">
@@ -2653,7 +2703,7 @@ body.wire-mode #hint:not(.alert),body.cut-mode #hint:not(.alert){display:none!im
         <div class="dd-head">
           <div class="dd-ico" style="font-size:20px;font-weight:900;color:#ffb454;font-family:ui-monospace,Consolas,monospace">?</div>
           <div style="min-width:0">
-            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.2.1</span></div>
+            <div class="dd-title">帮助中心 <span class="dd-id">推闸吧 Pro v7.2.2</span></div>
             <div class="dd-sub">操作指南 · 快捷键 · 仪表工具 · 元件库 · 更新日志</div>
           </div>
           <button class="dd-close" id="helpClose" title="关闭 (Esc)">×</button>
@@ -13461,7 +13511,7 @@ setDmmModeSilent('VAC');
   window.addEventListener('drop', e => e.preventDefault());
   if (!NATIVE_SHELL) return;
   const verEl = document.querySelector('.brand .ver');
-  if (verEl) verEl.textContent = 'v7.2.1 · 桌面版';
+  if (verEl) verEl.textContent = 'v7.2.2 · 桌面版';
   document.documentElement.classList.add('in-desktop-shell');
   // 桌面版禁止 F5 / Ctrl+R 刷新（状态都在内存里，刷新会丢现场）
   window.addEventListener('keydown', e => {
@@ -18771,7 +18821,7 @@ function buildMenubar() {
     '<button class="mb-ico" id="mbRedo" title="重做 (Ctrl+Y)">' + svgIco('redo') + '</button>' +
     '<button class="mb-ico" id="mbShot" title="导出画布截图 PNG">' + svgIco('shot') + '</button>' +
     '<button class="mb-ico" id="mbHelp" title="帮助中心 (F1 / ?)">' + svgIco('help') + '</button>' +
-    '<span class="mb-ver">v7.2.1 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
+    '<span class="mb-ver">v7.2.2 Pro · 111 元件 · 16 场景 · 学院 · 仿真</span>' +
   '</div>';
   let bd = document.getElementById('mbBackdrop');
   if (!bd) { bd = document.createElement('div'); bd.id = 'mbBackdrop'; document.body.appendChild(bd); }
@@ -19480,7 +19530,7 @@ const V5_HELP = {
     '<div class="help-card"><b>箱体 · 端子 · 母排（8）</b>：弱电控制箱、端子排、继电器模块、接线端子、母线排 L / N / L2 / PE</div>' +
     '<div class="help-card"><b>16 个场景</b>：单相配电、三相动力、照明控制、三控走廊、接触器控制、卫生间配电、整屋配电、弱电箱、弱电控制箱、空白画布 + <span class="help-chip new">电机正反转</span><span class="help-chip new">延时启动</span><span class="help-chip new">36V 安全电压</span><span class="help-chip new">厨房配电</span><span class="help-chip new">液位水泵</span><span class="help-chip new">智能安防</span></div>',
   about:
-    '<h3>📱 v7.2.1 Pro · 手机端优化与防误触</h3>' +
+    '<h3>📱 v7.2.2 Pro · 手机端优化与防误触</h3>' +
     '<div class="help-card"><b>手机/平板触屏体验全面重做：</b>底部高频操作栏（推闸 / 拉闸 / 接线 / 拆线 / 撤销 / 重做 / 适应 / 线径 / 缩放）；左侧工具轨高频 5 项 + 「更多」面板收纳其余工具；独立<b>接线模式</b>（只接线，不拨开关/不操作元件）与<b>拆线模式</b>（点导线或接线柱拆线，可连续拆、可撤销）互斥分工；屏幕像素级端子/导线/表笔吸附；长按 0.5s 右键菜单、双指缩放平移、示波器触屏读数；接线点击不弹窗；拔闸后元件位置锁定；数值参数 −/＋ 步进输入；软键盘弹出时弹窗全屏可滚且不重置视图；返回键逐层关闭；Android WebView 壳支持文件导入导出、剪贴板、固定签名覆盖安装。</div>' +
     '<h3>🧩 v6.1 Pro 第一波（原理图视图 · 仿真时间线 · 问师傅 · 出题器）</h3>' +
     '<div class="help-card"><b>原理图 ↔ 实物双视图</b>：原理图按符号 + 正交走线自动生成，可直接在图上点接线柱接线（选起点 → 再点终点 = 接线，已有同两点导线时不重复接线），点导线选中后按「✂ 删除选中导线」/ Delete 删除；带电时禁止改线并提示。线号支持自动编号（L-01 / N-01 / PE-01 / W-01）并随存档保存；可导出原理图 PNG。<br>' +
@@ -19505,7 +19555,7 @@ const V5_HELP = {
     '<div class="help-card"><b>v4.0</b>：写实矢量画风重绘；eNSP 风格设备配置对话框（参数 / 接线·触点 / 运行状态）；数字万用表 DM-830；熔断器 / 电能表 / SPD / 倒顺开关；三相电机 Y/Δ 与相序；右键菜单；Tauri v2 桌面版。</div>' +
     '<div class="help-card"><b>v3.0</b>：10 个场景、弱电系统三段自检、12V/PoE 直流求解、接触器自锁启停、三控走廊、整屋配电。</div>' +
     '<h3>ℹ 关于</h3>' +
-    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.2.1</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
+    '<div class="help-card"><b>推闸吧 · 电工接线模拟器 Pro v7.2.2</b><br>纯前端单文件、零依赖、可离线双击运行；同时提供 Tauri v2 桌面安装包与便携版。所有电流电压由实数 / 复数 MNA 求解器实时计算，接错线真的会短路、发热、跳闸、炸毁。</div>',
 };
 function openHelp(tab) {
   if (tab && V5_HELP[tab]) V5_UI.helpTab = tab;
@@ -19690,7 +19740,7 @@ function initV5() {
   setInterval(historyTickV5, 700);
   setInterval(v5Tick, 200);
   v5Tick();
-  log('🚀 v7.2.1 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
+  log('🚀 v7.2.2 Pro 工作台已就绪：原理图双视图 · 仿真示波器/时间线 · 问师傅诊断 · 出题器 · 成长学院（26 课）· 111 个元件 · 16 个场景。', 'ok');
   log('新仪表：C 钳形电流表 · P 相序表 · T 红外测温枪；按 ? 或 F1 打开帮助中心。', 'info');
 }
 initV5();
@@ -21781,7 +21831,7 @@ function v6AcademyStatsHtml() {
   const full3 = done.filter(x => (V6.progress.lessons[x.gid].stars || 0) >= 3).length;
   const avg = done.length ? Math.round(done.reduce((a, x) => a + (V6.progress.lessons[x.gid].score || 0), 0) / done.length) : 0;
   const wrong = V6.progress.wrong || [];
-  let h = '<div style="overflow-y:auto;padding:13px 18px 16px">';
+  let h = '<div class="v6-aca-statpage" style="overflow-y:auto;padding:13px 18px 16px">';
   h += '<div class="v6-stat-grid">' +
     '<div class="v6-stat"><div class="s-l">总经验值</div><div class="s-v">' + (V6.progress.xp || 0) + '<small>XP</small></div></div>' +
     '<div class="v6-stat"><div class="s-l">已通过课程</div><div class="s-v">' + done.length + '<small>/ ' + all.length + ' 课</small></div></div>' +
@@ -21799,18 +21849,20 @@ function v6AcademyStatsHtml() {
   return h;
 }
 function v6PackManagerHtml() {
-  let h = '<div style="overflow-y:auto;padding:13px 18px 16px">';
+  let h = '<div class="v6-aca-packpage" style="overflow-y:auto;padding:13px 18px 16px">';
   h += '<div class="v6-issue info" style="margin-bottom:10px"><span class="ii">📦</span><span class="it">离线内容包（<b>.json</b>，<code>format: "tuizha-pack"</code>）只包含数据、不执行代码：课程、初始现场、判分规则、提示与知识卡。导入后可立刻出现在「成长路径」的课程包下拉里；内置官方包可导出作为模板参考。</span></div>';
   h += '<div class="v6-pack-actions"><button class="v6-btn pri" data-v6pkgexp="official">⬇ 导出官方课程包（模板）</button>' +
     '<label class="v6-btn" style="margin:0">📂 选择 .json 文件导入<input type="file" id="v6PackFile" accept=".json,application/json" style="display:none"></label></div>';
   const packs = v6AllPacks();
+  let cards = '';
   for (const p of packs) {
     const all = v6PackLessons(p), doneN = all.filter(x => v6LessonDone(x.gid)).length;
-    h += '<div class="v6-pack-card"><div class="v6-hico" style="width:32px;height:32px;font-size:16px">' + (p.official ? '📘' : '📦') + '</div><div class="pc-main"><div class="pc-name">' + v6Esc(p.title) + ' ' + (p.official ? '<span class="v6-tagpill ok">内置官方</span>' : '<span class="v6-tagpill new">导入包</span>') + '</div>' +
+    cards += '<div class="v6-pack-card"><div class="v6-hico" style="width:32px;height:32px;font-size:16px">' + (p.official ? '📘' : '📦') + '</div><div class="pc-main"><div class="pc-name">' + v6Esc(p.title) + ' ' + (p.official ? '<span class="v6-tagpill ok">内置官方</span>' : '<span class="v6-tagpill new">导入包</span>') + '</div>' +
       '<div class="pc-desc">' + v6Esc(p.desc || '') + '</div>' +
       '<div class="pc-meta">id: ' + v6Esc(p.id) + ' · v' + v6Esc(p.version) + ' · ' + (p.chapters || []).length + ' 章 / ' + all.length + ' 课 · 已通过 ' + doneN + ' 课' + (p.author ? ' · ' + v6Esc(p.author) : '') + '</div></div>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap"><button class="v6-btn sm" data-v6pkgexp="' + v6Esc(p.id) + '">导出</button>' + (p.official ? '' : '<button class="v6-btn sm dan" data-v6pkgdel="' + v6Esc(p.id) + '">移除</button>') + '</div></div>';
   }
+  h += '<div class="v6-pack-list">' + cards + '</div>';
   h += '<div class="v6-sec-t">或直接粘贴内容包 JSON</div>' +
     '<textarea id="v6PackText" class="v6-input v6-pack-json" spellcheck="false" placeholder=\'{"format":"tuizha-pack","version":1,"id":"my-pack","title":"我的课程包","chapters":[...]}\'></textarea>' +
     '<div style="margin-top:7px;display:flex;gap:6px"><button class="v6-btn ok" data-v6pkgimp="1">✓ 校验并导入</button><span id="v6PackMsg" style="font-size:11px;color:var(--v6-dim);align-self:center"></span></div>';
@@ -21911,8 +21963,8 @@ function v6RenderSlots() {
   const slots = v6GetSlots();
   let h = '<div class="v6-slot-form"><input id="v6SlotName" class="v6-input" maxlength="40" placeholder="给当前现场起个名字，例如：三居室配电方案 v2"><button class="v6-btn pri" data-v6slotsave="1">💾 保存当前现场到存档槽</button></div>';
   if (!slots.length) h += '<div class="v6-empty">还没有方案存档。配好一个现场后，在上面起名保存即可。</div>';
-  else h += slots.map(s => '<div class="v6-slot-row"><div class="v6-hico" style="width:32px;height:32px;font-size:15px">📁</div><div class="s-main"><div class="s-name">' + v6Esc(s.name) + '</div><div class="s-meta">' + v6Esc(s.scene || s.sceneId || '') + ' · ' + (s.comps || 0) + ' 端子 / ' + (s.wires || 0) + ' 导线 · ' + v6TimeStr(s.ts) + '</div></div>' +
-    '<button class="v6-btn sm pri" data-v6slotload="' + v6Esc(s.id) + '">读取</button><button class="v6-btn sm dan" data-v6slotdel="' + v6Esc(s.id) + '">删除</button></div>').join('');
+  else h += '<div class="v6-slot-list">' + slots.map(s => '<div class="v6-slot-row"><div class="v6-hico" style="width:32px;height:32px;font-size:15px">📁</div><div class="s-main"><div class="s-name">' + v6Esc(s.name) + '</div><div class="s-meta">' + v6Esc(s.scene || s.sceneId || '') + ' · ' + (s.comps || 0) + ' 端子 / ' + (s.wires || 0) + ' 导线 · ' + v6TimeStr(s.ts) + '</div></div>' +
+    '<button class="v6-btn sm pri" data-v6slotload="' + v6Esc(s.id) + '">读取</button><button class="v6-btn sm dan" data-v6slotdel="' + v6Esc(s.id) + '">删除</button></div>').join('') + '</div>';
   setHTMLCached(body, h);
 }
 /* 自动保存（只保存在 localStorage，不自动覆盖启动默认空白画布，由用户确认恢复） */
@@ -25126,7 +25178,7 @@ const _origLoop = loop;
 setInterval(() => updateMeters(1), 90);
 
 // 初始提示
-log('欢迎。这是一台会算电流的配电箱模拟器 v7.2.1 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
+log('欢迎。这是一台会算电流的配电箱模拟器 v7.2.2 Pro' + (NATIVE_SHELL ? '（桌面版）' : '') + '。', 'ok');
 log('默认打开空白画布：从左侧元件库选元件自由搭建；想照着学，点顶部场景下拉（单相配电 / 三相动力 / … 16 个示例场景）或按数字键 1-9。', 'info');
 log('双击任意元件 / 右键菜单 → 设备设置：参数、接线触点、运行状态都能改。', 'ok');
 log('4 种仪表：M 万用表 · C 钳形表 · P 相序表 · T 红外测温枪；拖表笔 / 钳口 / 准星到画布上测量。', 'info');
